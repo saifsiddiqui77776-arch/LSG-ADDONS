@@ -8,7 +8,7 @@ OUTPUT_IMAGE="$3"
 OUTPUT_LOG="${OUTPUT_IMAGE}.log"
 OUTPUT_XWD="${OUTPUT_IMAGE}.xwd"
 
-"$GODOT_BIN" --editor --path "$QA_PROJECT" --quit-after 90 > "$OUTPUT_LOG" 2>&1 &
+"$GODOT_BIN" --editor --path "$QA_PROJECT" > "$OUTPUT_LOG" 2>&1 &
 EDITOR_PID=$!
 trap 'kill "$EDITOR_PID" 2>/dev/null || true; wait "$EDITOR_PID" 2>/dev/null || true; rm -f "$OUTPUT_XWD"' EXIT
 sleep 25
