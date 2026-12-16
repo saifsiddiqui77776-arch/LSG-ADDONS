@@ -10,6 +10,8 @@
 #include <godot_cpp/classes/h_flow_container.hpp>
 #include <godot_cpp/classes/label.hpp>
 #include <godot_cpp/classes/line_edit.hpp>
+#include <godot_cpp/classes/menu_button.hpp>
+#include <godot_cpp/classes/popup_menu.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
@@ -20,6 +22,15 @@ using namespace godot;
 
 class LSGLevelPlugin : public EditorPlugin {
 	GDCLASS(LSGLevelPlugin, EditorPlugin)
+
+	enum MenuAction {
+		MENU_SAVE_LEVEL = 1,
+		MENU_SHOW_OUTLINER = 2,
+		MENU_SHOW_DETAILS = 3,
+		MENU_SHOW_CONTENT = 4,
+		MENU_SHOW_OUTPUT = 5,
+		MENU_SHOW_CMD = 6,
+	};
 
 	EditorDock *cmd_dock = nullptr;
 	EditorDock *level_dock = nullptr;
@@ -50,6 +61,18 @@ class LSGLevelPlugin : public EditorPlugin {
 		return button;
 	}
 
+	MenuButton *_make_menu(const String &p_text, bool p_enabled = true, const String &p_tooltip = String()) {
+		MenuButton *menu = memnew(MenuButton);
+		menu->set_text(p_text);
+		menu->set_custom_minimum_size(Vector2(68, 36));
+		menu->set_focus_mode(Control::FOCUS_NONE);
+		menu->set_disabled(!p_enabled);
+		if (!p_tooltip.is_empty()) {
+			menu->set_tooltip_text(p_tooltip);
+		}
+		return menu;
+	}
+
 	void _remember_and_rename(const String &p_selector, const String &p_title, EditorDock **r_dock) {
 		*r_dock = EditorHooks::rename_editor_dock(get_editor_interface(), p_selector, p_title);
 		if (*r_dock != nullptr) {
@@ -59,20 +82,26 @@ class LSGLevelPlugin : public EditorPlugin {
 	}
 
 	void _build_menus(HFlowContainer *p_row) {
-		Button *file_button = _make_button("File");
-		file_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_save_scene));
-		p_row->add_child(file_button);
-		Button *window_button = _make_button("Window");
-		window_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_show_content_browser));
-		p_row->add_child(window_button);
-		Button *cmd_button = _make_button("Cmd");
-		cmd_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_show_cmd));
-		p_row->add_child(cmd_button);
+		MenuButton *file_menu = _make_menu("File");
+		PopupMenu *file_popup = file_menu->get_popup();
+		file_popup->add_item("Save Level", MENU_SAVE_LEVEL);
+		file_popup->connect("id_pressed", callable_mp(this, &LSGLevelPlugin::_on_file_action));
+		p_row->add_child(file_menu);
+
+		MenuButton *window_menu = _make_menu("Window");
+		PopupMenu *window_popup = window_menu->get_popup();
+		if (outliner_dock != nullptr) window_popup->add_item("Outliner", MENU_SHOW_OUTLINER);
+		if (details_dock != nullptr) window_popup->add_item("Details", MENU_SHOW_DETAILS);
+		if (content_dock != nullptr) window_popup->add_item("Content Browser", MENU_SHOW_CONTENT);
+		if (output_dock != nullptr) window_popup->add_item("Output Log", MENU_SHOW_OUTPUT);
+		window_popup->add_item("Cmd", MENU_SHOW_CMD);
+		window_popup->connect("id_pressed", callable_mp(this, &LSGLevelPlugin::_on_window_action));
+		p_row->add_child(window_menu);
 
 		const char *disabled_menus[] = {"Edit", "Tools", "Build", "Select", "Actor", "Help"};
 		const char *tooltips[] = {"Coming in Phase 3", "Coming in Phase 3", "Coming in Phase 13", "Coming in Phase 3", "Coming in Phase 3", "Coming in Phase 3"};
 		for (int i = 0; i < 6; i++) {
-			p_row->add_child(_make_button(disabled_menus[i], tooltips[i], true));
+			p_row->add_child(_make_menu(disabled_menus[i], false, tooltips[i]));
 		}
 	}
 
@@ -224,6 +253,26 @@ class LSGLevelPlugin : public EditorPlugin {
 	void _show_cmd() {
 		if (cmd_dock != nullptr) {
 			cmd_dock->make_visible();
+		}
+	}
+
+	void _on_file_action(int32_t p_id) {
+		if (p_id == MENU_SAVE_LEVEL) {
+			_save_scene();
+		}
+	}
+
+	void _on_window_action(int32_t p_id) {
+		EditorDock *dock = nullptr;
+		switch (p_id) {
+			case MENU_SHOW_OUTLINER: dock = outliner_dock; break;
+			case MENU_SHOW_DETAILS: dock = details_dock; break;
+			case MENU_SHOW_CONTENT: dock = content_dock; break;
+			case MENU_SHOW_OUTPUT: dock = output_dock; break;
+			case MENU_SHOW_CMD: dock = cmd_dock; break;
+		}
+		if (dock != nullptr) {
+			dock->make_visible();
 		}
 	}
 
