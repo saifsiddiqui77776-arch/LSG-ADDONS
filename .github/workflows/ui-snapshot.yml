@@ -31,12 +31,16 @@ jobs:
           curl -L --fail --silent --show-error https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
           chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
-      - name: Capture editor screenshot
+      - name: Prepare QA project and import assets
         run: |
           mkdir -p tools/ui_qa/project/addons out
           cp -R addons/lsg tools/ui_qa/project/addons/
+          xvfb-run -a -s '-screen 0 1280x800x24' "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" --editor --path "$PWD/tools/ui_qa/project" --import --quit
+      - name: Capture editor screenshot
+        run: |
           xvfb-run -a -s '-screen 0 1280x800x24' bash tools/ui_qa/capture.sh "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" "$PWD/tools/ui_qa/project" "$PWD/out/lsg-shell.png"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: lsg-ui-snapshot
           path: |

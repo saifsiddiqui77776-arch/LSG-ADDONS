@@ -95,10 +95,10 @@ public:
 			density_info["type"] = Variant::STRING;
 			density_info["hint"] = PROPERTY_HINT_ENUM;
 			density_info["hint_string"] = "Touch,Compact";
-			editor_settings->add_property_info(density_info);
 			if (!editor_settings->has_setting(DENSITY_SETTING)) {
 				editor_settings->set_setting(DENSITY_SETTING, "Touch");
 			}
+			editor_settings->add_property_info(density_info);
 			editor_settings->connect("settings_changed", callable_mp(this, &LSGShellPlugin::_apply_theme));
 		}
 		_apply_theme();
