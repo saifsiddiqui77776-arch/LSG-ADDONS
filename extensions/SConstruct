@@ -2,6 +2,6 @@ env = SConscript("godot-cpp/SConstruct")
 env.Append(CPPPATH=["lsg_hello"])
 lib = env.SharedLibrary(
     "../addons/lsg/bin/liblsg{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
-	source=Glob("lsg_hello/*.cpp") + Glob("lsg_shell/*.cpp"),
+	source=Glob("lsg_hello/*.cpp") + Glob("lsg_shell/*.cpp") + Glob("lsg_level/*.cpp"),
 )
 Default(lib)

@@ -1,0 +1,392 @@
+#include <godot_cpp/classes/button.hpp>
+#include <godot_cpp/classes/editor_dock.hpp>
+#include <godot_cpp/classes/editor_interface.hpp>
+#include <godot_cpp/classes/editor_plugin.hpp>
+#include <godot_cpp/classes/editor_plugin_registration.hpp>
+#include <godot_cpp/classes/editor_selection.hpp>
+#include <godot_cpp/classes/editor_settings.hpp>
+#include <godot_cpp/classes/file_system_dock.hpp>
+#include <godot_cpp/classes/h_box_container.hpp>
+#include <godot_cpp/classes/h_flow_container.hpp>
+#include <godot_cpp/classes/label.hpp>
+#include <godot_cpp/classes/line_edit.hpp>
+#include <godot_cpp/classes/menu_button.hpp>
+#include <godot_cpp/classes/popup_menu.hpp>
+#include <godot_cpp/classes/v_box_container.hpp>
+#include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
+
+#include "../lsg_shell/editor_hooks.h"
+
+using namespace godot;
+
+class LSGLevelPlugin : public EditorPlugin {
+	GDCLASS(LSGLevelPlugin, EditorPlugin)
+
+	enum MenuAction {
+		MENU_SAVE_LEVEL = 1,
+		MENU_SHOW_OUTLINER = 2,
+		MENU_SHOW_DETAILS = 3,
+		MENU_SHOW_CONTENT = 4,
+		MENU_SHOW_OUTPUT = 5,
+		MENU_SHOW_CMD = 6,
+	};
+
+	EditorDock *cmd_dock = nullptr;
+	VBoxContainer *cmd_content = nullptr;
+	LineEdit *command_input = nullptr;
+	Label *command_result = nullptr;
+	Label *level_name_label = nullptr;
+	Label *status_label = nullptr;
+	EditorDock *outliner_dock = nullptr;
+	EditorDock *details_dock = nullptr;
+	EditorDock *content_dock = nullptr;
+	EditorDock *output_dock = nullptr;
+	EditorDock *degraded_panel = nullptr;
+	VBoxContainer *top_toolbar = nullptr;
+	HBoxContainer *viewport_toolbar = nullptr;
+	Vector<EditorDock *> renamed_docks;
+	Vector<String> original_titles;
+
+	Button *_make_button(const String &p_text, const String &p_tooltip = String(), bool p_disabled = false) {
+		Button *button = memnew(Button);
+		button->set_text(p_text);
+		button->set_custom_minimum_size(Vector2(68, 36));
+		button->set_focus_mode(Control::FOCUS_NONE);
+		if (!p_tooltip.is_empty()) {
+			button->set_tooltip_text(p_tooltip);
+		}
+		button->set_disabled(p_disabled);
+		return button;
+	}
+
+	MenuButton *_make_menu(const String &p_text, bool p_enabled = true, const String &p_tooltip = String()) {
+		MenuButton *menu = memnew(MenuButton);
+		menu->set_text(p_text);
+		menu->set_custom_minimum_size(Vector2(56, 36));
+		menu->set_focus_mode(Control::FOCUS_NONE);
+		menu->set_disabled(!p_enabled);
+		if (!p_tooltip.is_empty()) {
+			menu->set_tooltip_text(p_tooltip);
+		}
+		return menu;
+	}
+
+	void _remember_and_rename(const String &p_selector, const String &p_title, EditorDock **r_dock) {
+		*r_dock = EditorHooks::rename_editor_dock(get_editor_interface(), p_selector, p_title);
+		if (*r_dock != nullptr) {
+			renamed_docks.push_back(*r_dock);
+			original_titles.push_back(p_selector);
+		}
+	}
+
+	void _build_menus(HBoxContainer *p_row) {
+		MenuButton *file_menu = _make_menu("File");
+		PopupMenu *file_popup = file_menu->get_popup();
+		file_popup->add_item("Save Level", MENU_SAVE_LEVEL);
+		file_popup->connect("id_pressed", callable_mp(this, &LSGLevelPlugin::_on_file_action));
+		p_row->add_child(file_menu);
+
+		MenuButton *window_menu = _make_menu("Window");
+		PopupMenu *window_popup = window_menu->get_popup();
+		if (outliner_dock != nullptr) window_popup->add_item("Outliner", MENU_SHOW_OUTLINER);
+		if (details_dock != nullptr) window_popup->add_item("Details", MENU_SHOW_DETAILS);
+		if (content_dock != nullptr) window_popup->add_item("Content Browser", MENU_SHOW_CONTENT);
+		if (output_dock != nullptr) window_popup->add_item("Output Log", MENU_SHOW_OUTPUT);
+		window_popup->add_item("Cmd", MENU_SHOW_CMD);
+		window_popup->connect("id_pressed", callable_mp(this, &LSGLevelPlugin::_on_window_action));
+		p_row->add_child(window_menu);
+
+		const char *disabled_menus[] = {"Edit", "Tools", "Build", "Select", "Actor", "Help"};
+		const char *tooltips[] = {"Coming in Phase 3", "Coming in Phase 3", "Coming in Phase 13", "Coming in Phase 3", "Coming in Phase 3", "Coming in Phase 3"};
+		for (int i = 0; i < 6; i++) {
+			p_row->add_child(_make_menu(disabled_menus[i], false, tooltips[i]));
+		}
+	}
+
+	void _build_top_toolbar() {
+		top_toolbar = memnew(VBoxContainer);
+		top_toolbar->set_name("LSGMainToolbar");
+
+		HBoxContainer *menu_row = memnew(HBoxContainer);
+		_build_menus(menu_row);
+		Label *project_title = memnew(Label);
+		project_title->set_text("LSG ENGINE");
+		project_title->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+		project_title->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_RIGHT);
+		menu_row->add_child(project_title);
+		top_toolbar->add_child(menu_row);
+
+		HBoxContainer *level_row = memnew(HBoxContainer);
+		level_name_label = memnew(Label);
+		level_name_label->set_text("No Level Open");
+		level_name_label->set_custom_minimum_size(Vector2(130, 36));
+		level_row->add_child(level_name_label);
+		Button *asset_tab = _make_button("+ Asset", "Coming in Phase 4", true);
+		level_row->add_child(asset_tab);
+		top_toolbar->add_child(level_row);
+
+		HFlowContainer *action_row = memnew(HFlowContainer);
+		Button *save_button = _make_button("Save");
+		save_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_save_scene));
+		action_row->add_child(save_button);
+
+		Button *content_button = _make_button("Browse Content");
+		content_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_show_content_browser));
+		action_row->add_child(content_button);
+
+		action_row->add_child(_make_button("Selection Mode", "Coming in Phase 7", true));
+		action_row->add_child(_make_button("Quick Add +", "Coming in Phase 3", true));
+		action_row->add_child(_make_button("Blueprints", "Coming in Phase 4", true));
+		action_row->add_child(_make_button("Cinematics", "Coming in Phase 12", true));
+
+		Button *play_button = _make_button("Play");
+		play_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_play_scene));
+		action_row->add_child(play_button);
+		action_row->add_child(_make_button("Platforms", "Coming in Phase 13", true));
+		top_toolbar->add_child(action_row);
+
+		EditorHooks::add_control_to_container(this, CONTAINER_TOOLBAR, top_toolbar);
+	}
+
+	void _build_viewport_toolbar() {
+		viewport_toolbar = memnew(HBoxContainer);
+		viewport_toolbar->set_name("LSGViewportToolbar");
+		viewport_toolbar->add_child(_make_button("Select", "Coming in Phase 3", true));
+		viewport_toolbar->add_child(_make_button("Move", "Coming in Phase 3", true));
+		viewport_toolbar->add_child(_make_button("Rotate", "Coming in Phase 3", true));
+		viewport_toolbar->add_child(_make_button("Scale", "Coming in Phase 3", true));
+		viewport_toolbar->add_child(_make_button("World / Local", "Coming in Phase 3", true));
+		viewport_toolbar->add_child(_make_button("Snap 10", "Coming in Phase 3", true));
+		EditorHooks::add_control_to_container(this, CONTAINER_SPATIAL_EDITOR_MENU, viewport_toolbar);
+	}
+
+	void _build_command_dock() {
+		cmd_dock = memnew(EditorDock);
+		cmd_dock->set_name("LSGCmdDock");
+		cmd_dock->set_title("Cmd");
+		cmd_dock->set_default_slot(EditorDock::DOCK_SLOT_BOTTOM);
+
+		cmd_content = memnew(VBoxContainer);
+		cmd_content->set_custom_minimum_size(Vector2(0, 72));
+		HBoxContainer *command_row = memnew(HBoxContainer);
+		command_input = memnew(LineEdit);
+		command_input->set_placeholder("Commands: help, save, play, stop");
+		command_input->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+		command_input->connect("text_submitted", callable_mp(this, &LSGLevelPlugin::_run_command));
+		command_row->add_child(command_input);
+		Button *run_button = _make_button("Run");
+		run_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_run_command_from_button));
+		command_row->add_child(run_button);
+		cmd_content->add_child(command_row);
+
+		command_result = memnew(Label);
+		command_result->set_text("Type help to see working commands.");
+		cmd_content->add_child(command_result);
+		cmd_dock->add_child(cmd_content);
+		add_dock(cmd_dock);
+	}
+
+	void _save_scene() {
+		Error result = get_editor_interface()->save_scene();
+		if (status_label != nullptr) {
+			status_label->set_text(result == OK ? "Level saved." : "Save failed; check Output Log.");
+		}
+		if (command_result != nullptr && result != OK) {
+			command_result->set_text("Save failed; check Output Log.");
+		}
+	}
+
+	void _play_scene() {
+		get_editor_interface()->play_main_scene();
+		if (status_label != nullptr) {
+			status_label->set_text("Play requested.");
+		}
+	}
+
+	void _stop_scene() {
+		get_editor_interface()->stop_playing_scene();
+		if (status_label != nullptr) {
+			status_label->set_text("Play stopped.");
+		}
+	}
+
+	void _show_content_browser() {
+		if (content_dock != nullptr) {
+			content_dock->make_visible();
+		}
+	}
+
+	void _run_command_from_button() {
+		if (command_input != nullptr) {
+			_run_command(command_input->get_text());
+		}
+	}
+
+	void _run_command(const String &p_command) {
+		String command = p_command.strip_edges().to_lower();
+		if (command == "help") {
+			command_result->set_text("Commands: help, save, play, stop");
+		} else if (command == "save") {
+			_save_scene();
+		} else if (command == "play") {
+			_play_scene();
+			command_result->set_text("Play requested.");
+		} else if (command == "stop") {
+			_stop_scene();
+			command_result->set_text("Play stopped.");
+		} else if (!command.is_empty()) {
+			command_result->set_text("Unknown command. Type help.");
+		}
+		command_input->clear();
+	}
+
+	void _on_file_action(int32_t p_id) {
+		if (p_id == MENU_SAVE_LEVEL) {
+			_save_scene();
+		}
+	}
+
+	void _on_window_action(int32_t p_id) {
+		EditorDock *dock = nullptr;
+		switch (p_id) {
+			case MENU_SHOW_OUTLINER: dock = outliner_dock; break;
+			case MENU_SHOW_DETAILS: dock = details_dock; break;
+			case MENU_SHOW_CONTENT: dock = content_dock; break;
+			case MENU_SHOW_OUTPUT: dock = output_dock; break;
+			case MENU_SHOW_CMD: dock = cmd_dock; break;
+		}
+		if (dock != nullptr) {
+			dock->make_visible();
+		}
+	}
+
+	void _on_scene_changed(Node *p_scene_root) {
+		if (level_name_label != nullptr) {
+			level_name_label->set_text(p_scene_root != nullptr ? p_scene_root->get_name() : "No Level Open");
+		}
+		_update_scene_summary();
+	}
+
+	int32_t _count_actors(Node *p_node) const {
+		if (p_node == nullptr) {
+			return 0;
+		}
+		int32_t total = p_node->get_child_count();
+		for (int32_t i = 0; i < p_node->get_child_count(); i++) {
+			total += _count_actors(p_node->get_child(i));
+		}
+		return total;
+	}
+
+	void _update_scene_summary() {
+		if (status_label == nullptr) {
+			return;
+		}
+		Node *root = get_editor_interface()->get_edited_scene_root();
+		int32_t actor_count = root != nullptr ? _count_actors(root) : 0;
+		int32_t selected_count = 0;
+		EditorSelection *selection = get_editor_interface()->get_selection();
+		if (selection != nullptr) {
+			selected_count = selection->get_selected_nodes().size();
+		}
+		status_label->set_text(String::num_int64(actor_count) + " actors (" + String::num_int64(selected_count) + " selected)");
+	}
+
+	void _on_selection_changed() {
+		_update_scene_summary();
+	}
+
+protected:
+	static void _bind_methods() {}
+
+public:
+	void _enter_tree() override {
+		EditorInterface *editor_interface = get_editor_interface();
+		if (editor_interface == nullptr) {
+			degraded_panel = EditorHooks::show_degraded_banner(this, "editor interface unavailable");
+			return;
+		}
+		if (EditorHooks::get_editor_base_control(editor_interface) == nullptr) {
+			degraded_panel = EditorHooks::show_degraded_banner(this, "editor base control unavailable");
+			return;
+		}
+
+		_remember_and_rename("Scene", "Outliner", &outliner_dock);
+		_remember_and_rename("Inspector", "Details", &details_dock);
+		_remember_and_rename("FileSystem", "Content Browser", &content_dock);
+		_remember_and_rename("Output", "Output Log", &output_dock);
+
+		_build_top_toolbar();
+		_build_viewport_toolbar();
+		_build_command_dock();
+		level_name_label->set_text(editor_interface->get_edited_scene_root() != nullptr ? editor_interface->get_edited_scene_root()->get_name() : "No Level Open");
+
+		status_label = memnew(Label);
+		status_label->set_name("LSGStatus");
+		status_label->set_text("Editor ready.");
+		EditorHooks::add_control_to_container(this, CONTAINER_TOOLBAR, status_label);
+
+		connect("scene_changed", callable_mp(this, &LSGLevelPlugin::_on_scene_changed));
+		EditorSelection *selection = editor_interface->get_selection();
+		if (selection != nullptr) {
+			selection->connect("selection_changed", callable_mp(this, &LSGLevelPlugin::_on_selection_changed));
+		}
+		_update_scene_summary();
+		if (outliner_dock == nullptr || details_dock == nullptr || content_dock == nullptr || output_dock == nullptr) {
+			degraded_panel = EditorHooks::show_degraded_banner(this, "one or more native editor docks were not found; native panels remain available");
+		}
+	}
+
+	void _exit_tree() override {
+		EditorSelection *selection = get_editor_interface()->get_selection();
+		if (selection != nullptr && selection->is_connected("selection_changed", callable_mp(this, &LSGLevelPlugin::_on_selection_changed))) {
+			selection->disconnect("selection_changed", callable_mp(this, &LSGLevelPlugin::_on_selection_changed));
+		}
+		if (is_connected("scene_changed", callable_mp(this, &LSGLevelPlugin::_on_scene_changed))) {
+			disconnect("scene_changed", callable_mp(this, &LSGLevelPlugin::_on_scene_changed));
+		}
+		if (top_toolbar != nullptr) {
+			EditorHooks::remove_control_from_container(this, CONTAINER_TOOLBAR, top_toolbar);
+			memdelete(top_toolbar);
+			top_toolbar = nullptr;
+		}
+		if (viewport_toolbar != nullptr) {
+			EditorHooks::remove_control_from_container(this, CONTAINER_SPATIAL_EDITOR_MENU, viewport_toolbar);
+			memdelete(viewport_toolbar);
+			viewport_toolbar = nullptr;
+		}
+		if (status_label != nullptr) {
+			EditorHooks::remove_control_from_container(this, CONTAINER_TOOLBAR, status_label);
+			memdelete(status_label);
+			status_label = nullptr;
+		}
+		if (cmd_dock != nullptr) {
+			remove_dock(cmd_dock);
+			memdelete(cmd_dock);
+			cmd_dock = nullptr;
+		}
+		if (degraded_panel != nullptr) {
+			remove_dock(degraded_panel);
+			memdelete(degraded_panel);
+			degraded_panel = nullptr;
+		}
+		for (int32_t i = 0; i < renamed_docks.size(); i++) {
+			EditorDock *dock = renamed_docks[i];
+			if (dock != nullptr) {
+				dock->set_title(original_titles[i]);
+			}
+		}
+		renamed_docks.clear();
+		original_titles.clear();
+	}
+};
+
+void lsg_level_register_plugin() {
+	GDREGISTER_INTERNAL_CLASS(LSGLevelPlugin);
+	EditorPlugins::add_by_type<LSGLevelPlugin>();
+}
+
+void lsg_level_unregister_plugin() {
+	EditorPlugins::remove_by_type<LSGLevelPlugin>();
+}

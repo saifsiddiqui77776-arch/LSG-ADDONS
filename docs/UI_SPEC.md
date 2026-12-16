@@ -22,3 +22,11 @@ Reference crops are in [`ui_reference/cropped/`](ui_reference/cropped/). Current
 - Density is selectable as `Touch` or `Compact` at `Editor Settings > lsg > interface > density`; default is `Touch`.
 - `EditorHooks` owns access to the editor base control. A failed hook leaves the native editor controls available and reports degraded mode.
 - Four original SVG icons and Roboto Regular/Bold fonts are bundled. Their appearance and editor-theme integration still need CI and device screenshot verification.
+
+## Phase 2 Level workspace implementation
+
+- The native Scene, Inspector, FileSystem, and Output docks are renamed through the public dock API. Their contents remain native and editable.
+- The File menu saves the current scene. The Window menu reveals each available native dock and the LSG command dock.
+- Browse Content opens the native FileSystem dock. Play calls the editor's main-scene play action.
+- The Cmd dock supports `help`, `save`, `play`, and `stop`; unknown commands show an error.
+- Quick Add, Blueprint, Cinematics, Platforms, and viewport transform controls are disabled with their planned phase tooltip until their actions exist.

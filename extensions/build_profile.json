@@ -1,20 +1,29 @@
 {
   "enabled_classes": [
     "Control",
+    "Button",
     "EditorDock",
     "EditorInterface",
     "EditorPlugin",
     "EditorSettings",
     "Engine",
+    "FileSystemDock",
     "Font",
     "FontFile",
+    "HBoxContainer",
+    "HFlowContainer",
     "Label",
+    "LineEdit",
+    "MenuButton",
     "Node",
     "Object",
     "OS",
     "Resource",
     "ResourceLoader",
+    "PopupMenu",
+    "EditorSelection",
     "Texture2D",
-    "Theme"
+    "Theme",
+    "VBoxContainer"
   ]
 }

@@ -10,6 +10,8 @@ using namespace godot;
 
 void lsg_shell_register_plugin();
 void lsg_shell_unregister_plugin();
+void lsg_level_register_plugin();
+void lsg_level_unregister_plugin();
 
 class LSGHelloPlugin : public EditorPlugin {
 	GDCLASS(LSGHelloPlugin, EditorPlugin)
@@ -43,6 +45,7 @@ public:
 static void lsg_initialize(ModuleInitializationLevel p_level) {
 	if (p_level == MODULE_INITIALIZATION_LEVEL_EDITOR) {
 		lsg_shell_register_plugin();
+		lsg_level_register_plugin();
 		GDREGISTER_INTERNAL_CLASS(LSGHelloPlugin);
 		EditorPlugins::add_by_type<LSGHelloPlugin>();
 	}
@@ -50,6 +53,7 @@ static void lsg_initialize(ModuleInitializationLevel p_level) {
 
 static void lsg_terminate(ModuleInitializationLevel p_level) {
 	if (p_level == MODULE_INITIALIZATION_LEVEL_EDITOR) {
+		lsg_level_unregister_plugin();
 		lsg_shell_unregister_plugin();
 		EditorPlugins::remove_by_type<LSGHelloPlugin>();
 	}

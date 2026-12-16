@@ -10,10 +10,10 @@
 - [x] Phase 1: add editor screenshot QA harness and UI snapshot workflow
 - [x] Phase 1: verify theme screenshot and editor startup in UI snapshot CI
 - [ ] Phase 1: verify degraded mode on a device if a future hook fails
-- [ ] Phase 2: LSG menu bar and level/asset tab strip
-- [ ] Phase 2: working main toolbar controls; unsupported actions disabled with phase tooltip
+- [x] Phase 2: LSG menu bar and level/asset tab strip
+- [x] Phase 2: working main toolbar controls; unsupported actions disabled with phase tooltip
 - [ ] Phase 2: viewport toolbar and safe native viewport integration
-- [ ] Phase 2: Outliner and Details layout
-- [ ] Phase 2: Content Drawer, Output Log/Cmd, and status bar
+- [x] Phase 2: Outliner and Details via native Scene/Inspector docks
+- [x] Phase 2: Content Browser/Output Log native docks, Cmd console, and editor status summary
 - [ ] Phase 2: LSG Home screen and touch layout classes
 - [ ] Phase 2: phone/tablet screenshot QA against reference images 457539 and 457540
