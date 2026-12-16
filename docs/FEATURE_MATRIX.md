@@ -3,7 +3,7 @@
 | Feature | LSG implementation | Maturity | Phase | Status |
 |---|---|---:|---:|---|
 | Editor shell theme | Live theme clone, LSG palette, density preference, Roboto, original icon overrides | L1 | 1 | CI snapshot passes; phone visual QA pending |
-| Level menu and tabs | File/Window menus and active Level label; future menus/actions disabled with phase tooltips | L0 | 2 | Implemented; CI pending |
+| Level menu and tabs | Touch-sized File/Window/Cmd actions and active Level label; popup menus and asset tabs remain | L0 | 2 | In progress |
 | Save Level / Play | Calls Godot editor's current-scene save and main-scene play APIs | L1 | 2 | Implemented; CI pending |
 | Outliner | Native Scene dock renamed through public dock API | L1 | 2 | Implemented; hook QA pending |
 | Details | Native Inspector dock renamed through public dock API | L1 | 2 | Implemented; hook QA pending |

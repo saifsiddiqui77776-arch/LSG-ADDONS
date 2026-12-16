@@ -27,7 +27,7 @@ Reference crops are in [`ui_reference/cropped/`](ui_reference/cropped/). Current
 
 - The native Scene, Inspector, FileSystem, and Output docks are renamed through the public dock API. Their contents remain native and editable.
 - Godot 4.8's legacy main-screen plugin path is deprecated; the working menu, level tab, and action controls live in a dock named Level. The native 3D viewport remains the central editor view.
-- The File menu saves the current scene. The Window menu reveals each available native dock and the LSG command dock.
+- File, Window, and Cmd action buttons save the current scene, open Content Browser, and reveal the command dock. A full popup menu and asset tab strip remain in progress.
 - Browse Content opens the native FileSystem dock. Play calls the editor's main-scene play action.
 - The Cmd dock supports `help`, `save`, `play`, and `stop`; unknown commands show an error.
 - Quick Add, Blueprint, Cinematics, Platforms, and viewport transform controls are disabled with their planned phase tooltip until their actions exist.
