@@ -1,1 +1,20 @@
-{ "enabled_classes": ["EditorPlugin", "EditorDock", "Label", "Engine", "OS"] }
+{
+  "enabled_classes": [
+    "Control",
+    "EditorDock",
+    "EditorInterface",
+    "EditorPlugin",
+    "EditorSettings",
+    "Engine",
+    "Font",
+    "FontFile",
+    "Label",
+    "Node",
+    "Object",
+    "OS",
+    "Resource",
+    "ResourceLoader",
+    "Texture2D",
+    "Theme"
+  ]
+}

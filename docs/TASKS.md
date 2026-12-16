@@ -1,3 +1,11 @@
 # TASKS
-- [ ] Phase 0: CI green
-- [ ] Phase 0: dock visible on phone (hard gate)
+- [x] Phase 0: Android arm64 build-pack CI green
+- [x] Phase 0: engine-untouched guard CI green
+- [x] Phase 0: human confirms LSG Hello dock is visible in official Godot 4.8-stable Android editor (hard gate; screenshot received 2026-12-16)
+- [x] Phase 0: add phone verification result to `docs/ENGINE_BASELINE.md`
+- [x] Phase 0: add the 10 UI reference images and crop them into `docs/ui_reference/cropped/`
+- [x] Phase 1: implement `lsg_shell` and defensive `EditorHooks` with degraded-mode fallback
+- [x] Phase 1: apply copied editor theme, LSG accent/text overrides, and Touch/Compact density options
+- [x] Phase 1: add original SVG icons and Roboto Regular/Bold fonts (Apache-2.0)
+- [x] Phase 1: add editor screenshot QA harness and UI snapshot workflow
+- [ ] Phase 1: verify hook fallbacks and theme screenshots on phone/tablet

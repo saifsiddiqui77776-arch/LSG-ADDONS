@@ -1,1 +1,20 @@
-# ROADMAP
+# Roadmap
+
+| Phase | Goal | Status | Gate |
+|---|---|---|---|
+| 0 | Baseline and feasibility | DONE — CI passed and phone dock confirmed 2026-12-16 | Passed |
+| 1 | Shell foundation | In progress | Screenshots show theme applied; hooks resolve or degrade safely; editor remains usable |
+| 2 | Level Editor shell | Not started | Phase 1 gate |
+| 3 | Actor framework and content | Not started | Phase 2 gate |
+| 4 | Blueprint MVP | Not started | Phase 3 gate |
+| 5 | LSG C++ | Not started | Phase 4 gate |
+| 6 | Material Editor | Not started | Phase 5 gate; may reorder with Phases 6–12 after Phase 5 |
+| 7 | Landscape, foliage, lighting | Not started | Phase 5 gate; may reorder with Phases 6–12 after Phase 5 |
+| 8 | Modeling Mode | Not started | Phase 5 gate; may reorder with Phases 6–12 after Phase 5 |
+| 9 | Particles | Not started | Phase 5 gate; may reorder with Phases 6–12 after Phase 5 |
+| 10 | Animation Blueprint | Not started | Phase 5 gate; may reorder with Phases 6–12 after Phase 5 |
+| 11 | AI | Not started | Phase 5 gate; may reorder with Phases 6–12 after Phase 5 |
+| 12 | Sequencer | Not started | Phase 5 gate; may reorder with Phases 6–12 after Phase 5 |
+| 13 | Export, Cloud Build and polish | Not started | Phase 6–12 gates |
+
+Phase definitions and acceptance criteria are in `prompt_addons.md`, Section 13.

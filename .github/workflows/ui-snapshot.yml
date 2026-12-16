@@ -1,0 +1,45 @@
+name: ui-snapshot
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**']
+  workflow_dispatch:
+env:
+  GODOT_CPP_SHA: 7d69bf214ce5f4bd2a75ce9047f606bdd536e679
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned godot-cpp
+        run: |
+          git init -q extensions/godot-cpp
+          cd extensions/godot-cpp
+          git fetch -q --depth 1 https://github.com/godotengine/godot-cpp "$GODOT_CPP_SHA"
+          git checkout -q FETCH_HEAD
+      - name: Install build and screenshot tools
+        run: |
+          python3 -m pip install scons
+          sudo apt-get update
+          sudo apt-get install -y xvfb x11-apps imagemagick unzip
+      - name: Build Linux QA extension
+        run: |
+          cd extensions
+          scons -j"$(nproc)" platform=linux arch=x86_64 target=editor api_version=4.8 build_profile="$PWD/build_profile.json"
+      - name: Download official Godot 4.8 editor
+        run: |
+          curl -L --fail --silent --show-error https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+      - name: Capture editor screenshot
+        run: |
+          mkdir -p tools/ui_qa/project/addons out
+          cp -R addons/lsg tools/ui_qa/project/addons/
+          xvfb-run -a -s '-screen 0 1280x800x24' bash tools/ui_qa/capture.sh "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" "$PWD/tools/ui_qa/project" "$PWD/out/lsg-shell.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lsg-ui-snapshot
+          path: |
+            out/lsg-shell.png
+            out/lsg-shell.png.log
+          if-no-files-found: error
