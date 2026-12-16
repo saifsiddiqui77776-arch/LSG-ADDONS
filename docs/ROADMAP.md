@@ -3,8 +3,8 @@
 | Phase | Goal | Status | Gate |
 |---|---|---|---|
 | 0 | Baseline and feasibility | DONE — CI passed and phone dock confirmed 2026-12-16 | Passed |
-| 1 | Shell foundation | In progress | Screenshots show theme applied; hooks resolve or degrade safely; editor remains usable |
-| 2 | Level Editor shell | Not started | Phase 1 gate |
+| 1 | Shell foundation | DONE — Android build, engine guard, and UI snapshot green on 2026-12-16 | Passed |
+| 2 | Level Editor shell | In progress | Layout matches regions 1–8 in both references on tablet/phone, within documented limits |
 | 3 | Actor framework and content | Not started | Phase 2 gate |
 | 4 | Blueprint MVP | Not started | Phase 3 gate |
 | 5 | LSG C++ | Not started | Phase 4 gate |

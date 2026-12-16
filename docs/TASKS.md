@@ -8,4 +8,12 @@
 - [x] Phase 1: apply copied editor theme, LSG accent/text overrides, and Touch/Compact density options
 - [x] Phase 1: add original SVG icons and Roboto Regular/Bold fonts (Apache-2.0)
 - [x] Phase 1: add editor screenshot QA harness and UI snapshot workflow
-- [ ] Phase 1: verify hook fallbacks and theme screenshots on phone/tablet
+- [x] Phase 1: verify theme screenshot and editor startup in UI snapshot CI
+- [ ] Phase 1: verify degraded mode on a device if a future hook fails
+- [ ] Phase 2: LSG menu bar and level/asset tab strip
+- [ ] Phase 2: working main toolbar controls; unsupported actions disabled with phase tooltip
+- [ ] Phase 2: viewport toolbar and safe native viewport integration
+- [ ] Phase 2: Outliner and Details layout
+- [ ] Phase 2: Content Drawer, Output Log/Cmd, and status bar
+- [ ] Phase 2: LSG Home screen and touch layout classes
+- [ ] Phase 2: phone/tablet screenshot QA against reference images 457539 and 457540
