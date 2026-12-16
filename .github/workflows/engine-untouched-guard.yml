@@ -1,0 +1,14 @@
+name: engine-untouched-guard
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No engine source allowed
+        run: |
+          bad=0
+          for p in core scene editor servers modules platform drivers main thirdparty SConstruct; do
+            if [ -e "$p" ]; then echo "Engine path found: $p"; bad=1; fi
+          done
+          exit $bad

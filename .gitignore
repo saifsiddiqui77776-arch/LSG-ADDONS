@@ -1,0 +1,6 @@
+extensions/godot-cpp/
+addons/lsg/bin/
+*.os
+*.o
+.sconsign*
+out/

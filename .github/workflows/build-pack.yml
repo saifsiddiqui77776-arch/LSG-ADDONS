@@ -1,0 +1,44 @@
+name: build-pack
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**']
+  workflow_dispatch:
+env:
+  GODOT_CPP_SHA: 7d69bf214ce5f4bd2a75ce9047f606bdd536e679
+jobs:
+  android-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned godot-cpp
+        run: |
+          git init -q extensions/godot-cpp
+          cd extensions/godot-cpp
+          git fetch -q --depth 1 https://github.com/godotengine/godot-cpp $GODOT_CPP_SHA
+          git checkout -q FETCH_HEAD
+      - name: Install SCons and NDK
+        run: |
+          pip install scons
+          NDK=$(cd extensions/godot-cpp/tools && python3 -c "import re;print(re.search(r'\d+\.\d+\.\d{6,}', open('android.py').read()).group())")
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" > /dev/null
+      - name: Build
+        run: |
+          set -o pipefail
+          cd extensions
+          scons -j$(nproc) platform=android arch=arm64 target=editor api_version=4.8 build_profile="$PWD/build_profile.json" 2>&1 | tee ../build.log
+      - name: Pack
+        run: |
+          mkdir -p out/LSGHello
+          cp -r addons out/LSGHello/
+          printf 'config_version=5\n\n[application]\n\nconfig/name="LSGHello"\n' > out/LSGHello/project.godot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lsg-pack-android-arm64
+          path: out/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log
