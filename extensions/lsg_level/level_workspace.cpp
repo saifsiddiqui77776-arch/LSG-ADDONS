@@ -12,6 +12,7 @@
 #include <godot_cpp/classes/line_edit.hpp>
 #include <godot_cpp/classes/menu_button.hpp>
 #include <godot_cpp/classes/popup_menu.hpp>
+#include <godot_cpp/classes/tab_bar.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
@@ -38,6 +39,8 @@ class LSGLevelPlugin : public EditorPlugin {
 	LineEdit *command_input = nullptr;
 	Label *command_result = nullptr;
 	Label *level_name_label = nullptr;
+	TabBar *level_tabs = nullptr;
+	bool refreshing_level_tabs = false;
 	Label *status_label = nullptr;
 	EditorDock *outliner_dock = nullptr;
 	EditorDock *details_dock = nullptr;
@@ -121,6 +124,12 @@ class LSGLevelPlugin : public EditorPlugin {
 		project_title->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_RIGHT);
 		menu_row->add_child(project_title);
 		top_toolbar->add_child(menu_row);
+
+		level_tabs = memnew(TabBar);
+		level_tabs->set_name("LSGLevelTabs");
+		level_tabs->set_custom_minimum_size(Vector2(0, 36));
+		level_tabs->connect("tab_changed", callable_mp(this, &LSGLevelPlugin::_on_level_tab_changed));
+		top_toolbar->add_child(level_tabs);
 
 		top_toolbar->add_child(_make_button("+ Asset", "Coming in Phase 4", true));
 
@@ -280,7 +289,49 @@ class LSGLevelPlugin : public EditorPlugin {
 		if (level_name_label != nullptr) {
 			level_name_label->set_text(p_scene_root != nullptr ? p_scene_root->get_name() : "No Level Open");
 		}
+		_refresh_level_tabs();
 		_update_scene_summary();
+	}
+
+	void _refresh_level_tabs() {
+		if (level_tabs == nullptr) {
+			return;
+		}
+		refreshing_level_tabs = true;
+		level_tabs->clear_tabs();
+		EditorInterface *editor_interface = get_editor_interface();
+		PackedStringArray scenes = editor_interface->get_open_scenes();
+		String active_path;
+		Node *root = editor_interface->get_edited_scene_root();
+		if (root != nullptr) {
+			active_path = root->get_scene_file_path();
+		}
+		int32_t active_tab = -1;
+		for (int32_t i = 0; i < scenes.size(); i++) {
+			String path = scenes[i];
+			int32_t tab = level_tabs->get_tab_count();
+			level_tabs->add_tab(path.get_file().get_basename());
+			level_tabs->set_tab_tooltip(tab, path);
+			level_tabs->set_tab_metadata(tab, path);
+			if (path == active_path) {
+				active_tab = tab;
+			}
+		}
+		if (active_tab >= 0) {
+			level_tabs->set_current_tab(active_tab);
+		}
+		level_tabs->set_visible(scenes.size() > 0);
+		refreshing_level_tabs = false;
+	}
+
+	void _on_level_tab_changed(int32_t p_tab) {
+		if (refreshing_level_tabs || level_tabs == nullptr || p_tab < 0 || p_tab >= level_tabs->get_tab_count()) {
+			return;
+		}
+		String path = level_tabs->get_tab_metadata(p_tab);
+		if (!path.is_empty()) {
+			get_editor_interface()->open_scene_from_path(path);
+		}
 	}
 
 	int32_t _count_actors(Node *p_node) const {
@@ -336,6 +387,7 @@ public:
 		_build_viewport_toolbar();
 		_build_command_dock();
 		level_name_label->set_text(editor_interface->get_edited_scene_root() != nullptr ? editor_interface->get_edited_scene_root()->get_name() : "No Level Open");
+		_refresh_level_tabs();
 
 		connect("scene_changed", callable_mp(this, &LSGLevelPlugin::_on_scene_changed));
 		EditorSelection *selection = editor_interface->get_selection();
@@ -372,6 +424,7 @@ public:
 		if (status_label != nullptr) {
 			status_label = nullptr;
 		}
+		level_tabs = nullptr;
 		if (cmd_dock != nullptr) {
 			remove_dock(cmd_dock);
 			memdelete(cmd_dock);

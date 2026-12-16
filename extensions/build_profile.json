@@ -21,6 +21,7 @@
     "Resource",
     "ResourceLoader",
     "PopupMenu",
+    "TabBar",
     "EditorSelection",
     "Texture2D",
     "Theme",
