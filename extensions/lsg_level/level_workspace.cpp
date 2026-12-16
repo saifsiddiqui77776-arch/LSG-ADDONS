@@ -33,6 +33,7 @@ class LSGLevelPlugin : public EditorPlugin {
 	};
 
 	EditorDock *cmd_dock = nullptr;
+	EditorDock *level_dock = nullptr;
 	VBoxContainer *cmd_content = nullptr;
 	LineEdit *command_input = nullptr;
 	Label *command_result = nullptr;
@@ -146,7 +147,18 @@ class LSGLevelPlugin : public EditorPlugin {
 		action_row->add_child(_make_button("Platforms", "Coming in Phase 13", true));
 		top_toolbar->add_child(action_row);
 
-		EditorHooks::add_control_to_container(this, CONTAINER_TOOLBAR, top_toolbar);
+		status_label = memnew(Label);
+		status_label->set_name("LSGStatus");
+		status_label->set_text("Editor ready.");
+		top_toolbar->add_child(status_label);
+
+		level_dock = memnew(EditorDock);
+		level_dock->set_name("LSGLevelDock");
+		level_dock->set_title("Level");
+		level_dock->set_default_slot(EditorDock::DOCK_SLOT_LEFT_UL);
+		level_dock->add_child(top_toolbar);
+		add_dock(level_dock);
+		level_dock->make_visible();
 	}
 
 	void _build_viewport_toolbar() {
@@ -322,11 +334,6 @@ public:
 		_build_command_dock();
 		level_name_label->set_text(editor_interface->get_edited_scene_root() != nullptr ? editor_interface->get_edited_scene_root()->get_name() : "No Level Open");
 
-		status_label = memnew(Label);
-		status_label->set_name("LSGStatus");
-		status_label->set_text("Editor ready.");
-		EditorHooks::add_control_to_container(this, CONTAINER_TOOLBAR, status_label);
-
 		connect("scene_changed", callable_mp(this, &LSGLevelPlugin::_on_scene_changed));
 		EditorSelection *selection = editor_interface->get_selection();
 		if (selection != nullptr) {
@@ -347,8 +354,11 @@ public:
 			disconnect("scene_changed", callable_mp(this, &LSGLevelPlugin::_on_scene_changed));
 		}
 		if (top_toolbar != nullptr) {
-			EditorHooks::remove_control_from_container(this, CONTAINER_TOOLBAR, top_toolbar);
-			memdelete(top_toolbar);
+			if (level_dock != nullptr) {
+				remove_dock(level_dock);
+				memdelete(level_dock);
+				level_dock = nullptr;
+			}
 			top_toolbar = nullptr;
 		}
 		if (viewport_toolbar != nullptr) {
@@ -357,8 +367,6 @@ public:
 			viewport_toolbar = nullptr;
 		}
 		if (status_label != nullptr) {
-			EditorHooks::remove_control_from_container(this, CONTAINER_TOOLBAR, status_label);
-			memdelete(status_label);
 			status_label = nullptr;
 		}
 		if (cmd_dock != nullptr) {
