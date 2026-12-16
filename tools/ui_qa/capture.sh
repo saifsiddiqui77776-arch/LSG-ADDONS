@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+set -x
 
 GODOT_BIN="$1"
 QA_PROJECT="$2"
