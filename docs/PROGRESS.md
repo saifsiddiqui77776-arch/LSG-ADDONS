@@ -42,10 +42,10 @@ Next task: Build a touch-first Level workspace and wire its controls to existing
 ## Session Report — 2026-12-16
 Phase / task: Phase 2 — add a working open-scene tab strip.
 Files changed: `extensions/lsg_level/level_workspace.cpp`, `extensions/build_profile.json`, `docs/UI_SPEC.md`, `docs/UI_QA/level_editor.md`, `docs/TASKS.md`, `docs/PROGRESS.md`.
-CI status: Pending for this change.
-Verified working: Local arm64 C++ object compilation for `level_workspace.cpp` with the pinned Godot 4.8 API bindings.
-Unverified: Scene tab switching in the editor and Android touch behavior; Phase 2 gate remains open.
+CI status: GREEN for commit `8379f3c` — Android build-pack, engine-untouched guard, and Linux UI snapshot passed.
+Verified working: Local arm64 C++ object compilation for `level_workspace.cpp` with the pinned Godot 4.8 API bindings; official Godot 4.8 editor starts with the Level, Outliner, Details, Content Browser, and Output Log docks in the Linux snapshot.
+Unverified: Scene tab switching (the CI project has no open scene) and Android touch behavior; Phase 2 gate remains open.
 Known issues and risks: Godot emits scene changes asynchronously; the tab list refreshes from the editor's open-scene list on each scene change. Asset tabs, viewport actions, Home, and device layout checks remain unfinished.
 Questions for the human (max 3, only blocking): None.
 Human action needed (step by step, phone-friendly Hinglish): Phase 2 ke code CI se green hone ke baad device par multiple scenes kholkar tabs verify karne ka screenshot bhejna hoga.
-Next task: Run CI for the scene-tab change, then continue the remaining Phase 2 shell work.
+Next task: Continue Phase 2 with functional asset navigation, supported viewport actions, and Home/touch layout, then request phone/tablet screenshots for the hard visual gate.
