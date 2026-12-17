@@ -100,3 +100,15 @@ Known issues and risks: Template scenes depend on the GDExtension loading before
 Questions for the human (max 3, only blocking): None.
 Human action needed (step by step, phone-friendly Hinglish): CI green hone ke baad `LSGTemplates.zip` mein Third Person project import karke Play aur touch buttons check karo.
 Next task: Run CI, fix any pack or editor startup issue, then add the About/Licenses flow and terminology assets.
+
+## Phase 3 phone packaging and About update — 2026-12-17
+Commit `6d34eb3` packages Blank, First Person, and Third Person projects with touch controls and passed Android build-pack, engine guard, and UI snapshot: [build-pack](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50004096482), [engine guard](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50004096430), [UI snapshot](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50004096520). The artifact was inspected and contains all three templates, their Android GDExtension, and touch icons.
+
+Commit `851bc27` adds a Help > About / Licenses dialog, terminology JSON assets, and Godot/godot-cpp/Roboto notices in every template. Its first build exposed a C++ callback type mismatch; that was fixed in `851bc27`. Final CI is green: [Android build-pack](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50005420923), [engine guard](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50005420950), [UI snapshot](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50005420893). The artifact listing confirms all three templates include both branding JSON files and all four license/notice files.
+
+At this point, the Third Person project had not been played or touch-tested on the phone. Phase 3 remained in progress pending that device check.
+
+## Phase 3 localized terminology update — 2026-12-17
+The editor now loads `addons/lsg/branding/terms.json`, selects English/Hindi/Chinese from the phone's system locale, and applies localized names to the main menu, common toolbar buttons, and key dock labels. Build-profile generation includes the required JSON and file access APIs. Commit `7c51385` passed Android build-pack, engine guard, and UI snapshot: [build-pack](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50006276250), [engine guard](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50006276233), [UI snapshot](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50006276230).
+
+Remaining Phase 3 gate: install the package on the phone, open Third Person, press Play, and confirm the movement pad and jump button move the character. CI confirms the Android library builds and the editor starts on Linux; it does not simulate phone touch input.

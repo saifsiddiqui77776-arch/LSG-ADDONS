@@ -19,7 +19,8 @@
 - [x] Phase 2: phone landscape screenshot QA against reference images 457539 and 457540; phone-only scope confirmed by human 2026-12-17
 - [ ] Phase 2 follow-up: verify Save, Play, Cmd, scene/asset tabs, dock toggles, and Immersive interaction on phone
 - [x] Phase 3: Actor/Component facade and game framework runtime class skeleton
-- [ ] Phase 3: touch input actions and phone controls
-- [ ] Phase 3: Blank, First Person, and Third Person project templates
-- [ ] Phase 3: LSG About/Licenses and centralized terminology
+- [x] Phase 3: touch input actions and phone controls packaged in the templates
+- [x] Phase 3: Blank, First Person, and Third Person project templates
+- [x] Phase 3: LSG About dialog and third-party license notices
+- [x] Phase 3: load centralized terminology through the editor locale (English, Hindi, Chinese)
 - [ ] Phase 3: Third Person template phone play and touch verification
