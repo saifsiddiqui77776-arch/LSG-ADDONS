@@ -15,6 +15,7 @@
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/tab_bar.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
+#include <godot_cpp/classes/window.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
@@ -33,6 +34,7 @@ class LSGLevelPlugin : public EditorPlugin {
 		MENU_SHOW_OUTPUT = 5,
 		MENU_SHOW_CMD = 6,
 		MENU_SHOW_HOME = 7,
+		MENU_SHOW_ABOUT = 8,
 	};
 
 	EditorDock *cmd_dock = nullptr;
@@ -107,11 +109,34 @@ class LSGLevelPlugin : public EditorPlugin {
 		window_popup->connect("id_pressed", callable_mp(this, &LSGLevelPlugin::_on_window_action));
 		p_row->add_child(window_menu);
 
-		const char *disabled_menus[] = {"Edit", "Tools", "Build", "Select", "Actor", "Help"};
-		const char *tooltips[] = {"Coming in Phase 3", "Coming in Phase 3", "Coming in Phase 13", "Coming in Phase 3", "Coming in Phase 3", "Coming in Phase 3"};
-		for (int i = 0; i < 6; i++) {
+		const char *disabled_menus[] = {"Edit", "Tools", "Build", "Select", "Actor"};
+		const char *tooltips[] = {"Coming in Phase 3", "Coming in Phase 3", "Coming in Phase 13", "Coming in Phase 3", "Coming in Phase 3"};
+		for (int i = 0; i < 5; i++) {
 			p_row->add_child(_make_menu(disabled_menus[i], false, tooltips[i]));
 		}
+		MenuButton *help_menu = _make_menu("Help");
+		help_menu->get_popup()->add_item("About / Licenses", MENU_SHOW_ABOUT);
+		help_menu->get_popup()->connect("id_pressed", callable_mp(this, &LSGLevelPlugin::_on_file_action));
+		p_row->add_child(help_menu);
+	}
+
+	void _show_about() {
+		Window *dialog = memnew(Window);
+		dialog->set_title("About LSG ENGINE");
+		dialog->set_size(Vector2i(420, 300));
+		VBoxContainer *content = memnew(VBoxContainer);
+		content->set_anchors_and_offsets_preset(Control::PRESET_FULL_RECT);
+		content->set_custom_minimum_size(Vector2(360, 240));
+		Label *title = memnew(Label);
+		title->set_text("LSG ENGINE");
+		title->add_theme_font_size_override("font_size", 22);
+		content->add_child(title);
+		Label *details = memnew(Label);
+		details->set_text("Phone-first editor addon suite for Godot 4.8.\nIndependent project; not affiliated with Godot.\nNot affiliated with Epic Games.\n\nGodot and godot-cpp: MIT License.\nRoboto fonts: Apache License 2.0.\nLSG icons: original project assets.\nSee licenses/ for full notices.");
+		content->add_child(details);
+		dialog->add_child(content);
+		dialog->connect("close_requested", callable_mp(dialog, &Node::queue_free));
+		get_editor_interface()->popup_dialog_centered(dialog, Vector2i(420, 300));
 	}
 
 	void _build_top_toolbar() {
@@ -410,6 +435,8 @@ class LSGLevelPlugin : public EditorPlugin {
 			_save_scene();
 		} else if (p_id == MENU_SHOW_HOME) {
 			_show_home();
+		} else if (p_id == MENU_SHOW_ABOUT) {
+			_show_about();
 		}
 	}
 

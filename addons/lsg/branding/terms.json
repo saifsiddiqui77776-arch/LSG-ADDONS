@@ -1,0 +1,16 @@
+{
+  "locale": "en",
+  "terms": {
+    "scene": { "en": "Level", "hi": "लेवल", "zh": "关卡" },
+    "node": { "en": "Actor", "hi": "एक्टर", "zh": "角色" },
+    "scene_dock": { "en": "Outliner", "hi": "आउटलाइनर", "zh": "大纲" },
+    "inspector": { "en": "Details", "hi": "विवरण", "zh": "详细信息" },
+    "filesystem": { "en": "Content Browser", "hi": "कंटेंट ब्राउज़र", "zh": "内容浏览器" },
+    "output": { "en": "Output Log", "hi": "आउटपुट लॉग", "zh": "输出日志" },
+    "run": { "en": "Play", "hi": "चलाएँ", "zh": "运行" },
+    "blueprint": { "en": "Blueprint", "hi": "ब्लूप्रिंट", "zh": "蓝图" },
+    "material": { "en": "Material Editor", "hi": "मटेरियल एडिटर", "zh": "材质编辑器" },
+    "animation_tree": { "en": "Animation Blueprint", "hi": "एनीमेशन ब्लूप्रिंट", "zh": "动画蓝图" },
+    "export": { "en": "Platforms", "hi": "प्लेटफ़ॉर्म", "zh": "平台" }
+  }
+}

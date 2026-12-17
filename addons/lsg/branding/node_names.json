@@ -1,0 +1,12 @@
+{
+  "godot_to_lsg": {
+    "Node": "Actor",
+    "Node2D": "2D Actor",
+    "Node3D": "3D Actor",
+    "Control": "UI Actor",
+    "CharacterBody3D": "Character",
+    "Scene": "Level",
+    "EditorFileSystem": "Content Browser",
+    "EditorInspector": "Details"
+  }
+}

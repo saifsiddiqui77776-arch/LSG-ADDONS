@@ -29,6 +29,8 @@ jobs:
           scons -j$(nproc) platform=android arch=arm64 target=editor api_version=4.8 build_profile="$PWD/build_profile.json" 2>&1 | tee ../build.log
       - name: Pack
         run: |
+          mkdir -p addons/lsg/licenses
+          cp licenses/lsg/NOTICE.md licenses/lsg/Godot-MIT.txt licenses/lsg/godot-cpp-MIT.txt licenses/lsg/Roboto-Apache-2.0.txt addons/lsg/licenses/
           mkdir -p out/LSGHello
           cp -r addons out/LSGHello/
           printf 'config_version=5\n\n[application]\n\nconfig/name="LSGHello"\n' > out/LSGHello/project.godot
