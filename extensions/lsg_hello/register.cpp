@@ -1,6 +1,8 @@
 #include <godot_cpp/classes/editor_plugin.hpp>
 #include <godot_cpp/godot.hpp>
 
+#include "../lsg_core/lsg_actor.h"
+
 using namespace godot;
 
 void lsg_shell_register_plugin();
@@ -9,6 +11,9 @@ void lsg_level_register_plugin();
 void lsg_level_unregister_plugin();
 
 static void lsg_initialize(ModuleInitializationLevel p_level) {
+	if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
+		lsg_core_register_types();
+	}
 	if (p_level == MODULE_INITIALIZATION_LEVEL_EDITOR) {
 		lsg_shell_register_plugin();
 		lsg_level_register_plugin();

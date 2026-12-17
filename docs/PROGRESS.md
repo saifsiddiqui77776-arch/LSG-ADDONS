@@ -73,3 +73,14 @@ Human narrowed the project target to phone only; tablet and portrait layouts are
 
 ## Phase 2 gate closure — 2026-12-17
 Phone-only scope was confirmed by the human. The landscape phone screenshot covers the requested editor regions, and commit `f326b68` passed Android build-pack, engine-untouched-guard, and UI snapshot: [build-pack](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50000057154), [engine guard](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50000057083), [UI snapshot](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50000057061). Phase 2 visual gate is closed for landscape phone use. Its interaction checks remain a follow-up; Phase 3 is now in progress.
+
+## Session Report — 2026-12-17
+Phase / task: Phase 3 — add Actor/Component and game framework runtime classes.
+Files changed: `extensions/lsg_core/lsg_actor.h`, `extensions/lsg_core/lsg_actor.cpp`, `extensions/build_profile.json`, `extensions/SConstruct`, `extensions/lsg_hello/register.cpp`, `docs/ARCHITECTURE.md`, `docs/FEATURE_MATRIX.md`, `docs/TASKS.md`, `docs/PROGRESS.md`.
+CI status: NOT RUN for this Phase 3 change.
+Verified working: New core code and GDExtension registration compile to object files with the pinned godot-cpp bindings. `git diff --check` is clean.
+Unverified: Android shared-library build, runtime class creation, movement, templates, and phone play test. The local Termux Linux linker cannot find `c++_shared`.
+Known issues and risks: `LSGCharacter` expects the documented InputMap actions; templates and visible touch buttons are the next task. Phase 3 gate remains open.
+Questions for the human (max 3, only blocking): None.
+Human action needed (step by step, phone-friendly Hinglish): CI green hote hi phone par naye template ka play/touch test karna hoga.
+Next task: Build the Blank, First Person, and Third Person templates with touch controls, then run CI.
