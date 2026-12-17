@@ -12,6 +12,7 @@
 #include <godot_cpp/classes/line_edit.hpp>
 #include <godot_cpp/classes/menu_button.hpp>
 #include <godot_cpp/classes/popup_menu.hpp>
+#include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/tab_bar.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -31,15 +32,19 @@ class LSGLevelPlugin : public EditorPlugin {
 		MENU_SHOW_CONTENT = 4,
 		MENU_SHOW_OUTPUT = 5,
 		MENU_SHOW_CMD = 6,
+		MENU_SHOW_HOME = 7,
 	};
 
 	EditorDock *cmd_dock = nullptr;
 	EditorDock *level_dock = nullptr;
+	EditorDock *home_dock = nullptr;
+	VBoxContainer *home_content = nullptr;
 	VBoxContainer *cmd_content = nullptr;
 	LineEdit *command_input = nullptr;
 	Label *command_result = nullptr;
 	Label *level_name_label = nullptr;
 	TabBar *level_tabs = nullptr;
+	PackedStringArray open_asset_paths;
 	bool refreshing_level_tabs = false;
 	Label *status_label = nullptr;
 	EditorDock *outliner_dock = nullptr;
@@ -48,14 +53,14 @@ class LSGLevelPlugin : public EditorPlugin {
 	EditorDock *output_dock = nullptr;
 	EditorDock *degraded_panel = nullptr;
 	VBoxContainer *top_toolbar = nullptr;
-	HBoxContainer *viewport_toolbar = nullptr;
+	HFlowContainer *viewport_toolbar = nullptr;
 	Vector<EditorDock *> renamed_docks;
 	Vector<String> original_titles;
 
 	Button *_make_button(const String &p_text, const String &p_tooltip = String(), bool p_disabled = false) {
 		Button *button = memnew(Button);
 		button->set_text(p_text);
-		button->set_custom_minimum_size(Vector2(68, 36));
+		button->set_custom_minimum_size(Vector2(68, 44));
 		button->set_focus_mode(Control::FOCUS_NONE);
 		if (!p_tooltip.is_empty()) {
 			button->set_tooltip_text(p_tooltip);
@@ -67,7 +72,7 @@ class LSGLevelPlugin : public EditorPlugin {
 	MenuButton *_make_menu(const String &p_text, bool p_enabled = true, const String &p_tooltip = String()) {
 		MenuButton *menu = memnew(MenuButton);
 		menu->set_text(p_text);
-		menu->set_custom_minimum_size(Vector2(68, 36));
+		menu->set_custom_minimum_size(Vector2(68, 44));
 		menu->set_focus_mode(Control::FOCUS_NONE);
 		menu->set_disabled(!p_enabled);
 		if (!p_tooltip.is_empty()) {
@@ -88,6 +93,7 @@ class LSGLevelPlugin : public EditorPlugin {
 		MenuButton *file_menu = _make_menu("File");
 		PopupMenu *file_popup = file_menu->get_popup();
 		file_popup->add_item("Save Level", MENU_SAVE_LEVEL);
+		file_popup->add_item("Home", MENU_SHOW_HOME);
 		file_popup->connect("id_pressed", callable_mp(this, &LSGLevelPlugin::_on_file_action));
 		p_row->add_child(file_menu);
 
@@ -127,16 +133,21 @@ class LSGLevelPlugin : public EditorPlugin {
 
 		level_tabs = memnew(TabBar);
 		level_tabs->set_name("LSGLevelTabs");
-		level_tabs->set_custom_minimum_size(Vector2(0, 36));
+		level_tabs->set_custom_minimum_size(Vector2(0, 44));
 		level_tabs->connect("tab_changed", callable_mp(this, &LSGLevelPlugin::_on_level_tab_changed));
 		top_toolbar->add_child(level_tabs);
 
-		top_toolbar->add_child(_make_button("+ Asset", "Coming in Phase 4", true));
+		Button *open_asset_button = _make_button("+ Asset", "Open the selected Content Browser resource in its native editor.");
+		open_asset_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_open_selected_asset));
+		top_toolbar->add_child(open_asset_button);
 
 		HFlowContainer *action_row = memnew(HFlowContainer);
 		Button *save_button = _make_button("Save");
 		save_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_save_scene));
 		action_row->add_child(save_button);
+		Button *home_button = _make_button("Home");
+		home_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_show_home));
+		action_row->add_child(home_button);
 
 		Button *content_button = _make_button("Browse Content");
 		content_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_show_content_browser));
@@ -167,8 +178,73 @@ class LSGLevelPlugin : public EditorPlugin {
 		level_dock->make_visible();
 	}
 
+	void _build_home_dock() {
+		home_dock = memnew(EditorDock);
+		home_dock->set_name("LSGHomeDock");
+		home_dock->set_title("LSG Home");
+		home_dock->set_default_slot(EditorDock::DOCK_SLOT_LEFT_UL);
+
+		home_content = memnew(VBoxContainer);
+		home_content->set_custom_minimum_size(Vector2(280, 180));
+		Label *title = memnew(Label);
+		title->set_text("LSG ENGINE");
+		title->add_theme_font_size_override("font_size", 20);
+		home_content->add_child(title);
+		Label *subtitle = memnew(Label);
+		subtitle->set_text("Open a level to continue editing.");
+		home_content->add_child(subtitle);
+		Label *recent_title = memnew(Label);
+		recent_title->set_text("Open Levels");
+		home_content->add_child(recent_title);
+		home_dock->add_child(home_content);
+		add_dock(home_dock);
+		home_dock->set_visible(false);
+		_refresh_home_levels();
+	}
+
+	void _refresh_home_levels() {
+		if (home_content == nullptr) {
+			return;
+		}
+		while (home_content->get_child_count() > 3) {
+			Node *child = home_content->get_child(3);
+			home_content->remove_child(child);
+			memdelete(child);
+		}
+		PackedStringArray scenes = get_editor_interface()->get_open_scenes();
+		if (scenes.is_empty()) {
+			Label *empty = memnew(Label);
+			empty->set_text("No levels open. Use Scene > Open.");
+			home_content->add_child(empty);
+			return;
+		}
+		for (int32_t i = 0; i < scenes.size(); i++) {
+			const String path = scenes[i];
+			Button *scene_button = _make_button(path.get_file().get_basename());
+			scene_button->set_tooltip_text(path);
+			scene_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_open_home_scene).bind(path));
+			home_content->add_child(scene_button);
+		}
+	}
+
+	void _open_home_scene(const String &p_path) {
+		if (!p_path.is_empty()) {
+			get_editor_interface()->open_scene_from_path(p_path);
+			if (home_dock != nullptr) {
+				home_dock->set_visible(false);
+			}
+		}
+	}
+
+	void _show_home() {
+		_refresh_home_levels();
+		if (home_dock != nullptr) {
+			home_dock->make_visible();
+		}
+	}
+
 	void _build_viewport_toolbar() {
-		viewport_toolbar = memnew(HBoxContainer);
+		viewport_toolbar = memnew(HFlowContainer);
 		viewport_toolbar->set_name("LSGViewportToolbar");
 		viewport_toolbar->add_child(_make_button("Select", "Coming in Phase 3", true));
 		viewport_toolbar->add_child(_make_button("Move", "Coming in Phase 3", true));
@@ -235,6 +311,33 @@ class LSGLevelPlugin : public EditorPlugin {
 		}
 	}
 
+	void _open_selected_asset() {
+		PackedStringArray selected_paths = get_editor_interface()->get_selected_paths();
+		if (selected_paths.is_empty()) {
+			if (status_label != nullptr) {
+				status_label->set_text("Select a resource in Content Browser first.");
+			}
+			_show_content_browser();
+			return;
+		}
+		String path = selected_paths[0];
+		Ref<Resource> resource = ResourceLoader::get_singleton()->load(path);
+		if (resource.is_null()) {
+			if (status_label != nullptr) {
+				status_label->set_text("Selected item is not an openable resource.");
+			}
+			return;
+		}
+		if (open_asset_paths.find(path) < 0) {
+			open_asset_paths.push_back(path);
+		}
+		get_editor_interface()->edit_resource(resource);
+		_refresh_level_tabs(String("asset:") + path);
+		if (status_label != nullptr) {
+			status_label->set_text("Asset opened: " + path.get_file());
+		}
+	}
+
 	void _run_command_from_button() {
 		if (command_input != nullptr) {
 			_run_command(command_input->get_text());
@@ -268,6 +371,8 @@ class LSGLevelPlugin : public EditorPlugin {
 	void _on_file_action(int32_t p_id) {
 		if (p_id == MENU_SAVE_LEVEL) {
 			_save_scene();
+		} else if (p_id == MENU_SHOW_HOME) {
+			_show_home();
 		}
 	}
 
@@ -290,10 +395,11 @@ class LSGLevelPlugin : public EditorPlugin {
 			level_name_label->set_text(p_scene_root != nullptr ? p_scene_root->get_name() : "No Level Open");
 		}
 		_refresh_level_tabs();
+		_refresh_home_levels();
 		_update_scene_summary();
 	}
 
-	void _refresh_level_tabs() {
+	void _refresh_level_tabs(const String &p_active_asset = String()) {
 		if (level_tabs == nullptr) {
 			return;
 		}
@@ -312,8 +418,18 @@ class LSGLevelPlugin : public EditorPlugin {
 			int32_t tab = level_tabs->get_tab_count();
 			level_tabs->add_tab(path.get_file().get_basename());
 			level_tabs->set_tab_tooltip(tab, path);
-			level_tabs->set_tab_metadata(tab, path);
+			level_tabs->set_tab_metadata(tab, String("scene:") + path);
 			if (path == active_path) {
+				active_tab = tab;
+			}
+		}
+		for (int32_t i = 0; i < open_asset_paths.size(); i++) {
+			String path = open_asset_paths[i];
+			int32_t tab = level_tabs->get_tab_count();
+			level_tabs->add_tab(path.get_file().get_basename());
+			level_tabs->set_tab_tooltip(tab, path);
+			level_tabs->set_tab_metadata(tab, String("asset:") + path);
+			if (p_active_asset == String("asset:") + path) {
 				active_tab = tab;
 			}
 		}
@@ -328,9 +444,14 @@ class LSGLevelPlugin : public EditorPlugin {
 		if (refreshing_level_tabs || level_tabs == nullptr || p_tab < 0 || p_tab >= level_tabs->get_tab_count()) {
 			return;
 		}
-		String path = level_tabs->get_tab_metadata(p_tab);
-		if (!path.is_empty()) {
-			get_editor_interface()->open_scene_from_path(path);
+		String tab_id = level_tabs->get_tab_metadata(p_tab);
+		if (tab_id.begins_with("scene:")) {
+			get_editor_interface()->open_scene_from_path(tab_id.trim_prefix("scene:"));
+		} else if (tab_id.begins_with("asset:")) {
+			Ref<Resource> resource = ResourceLoader::get_singleton()->load(tab_id.trim_prefix("asset:"));
+			if (resource.is_valid()) {
+				get_editor_interface()->edit_resource(resource);
+			}
 		}
 	}
 
@@ -384,6 +505,7 @@ public:
 		_remember_and_rename("Output", "Output Log", &output_dock);
 
 		_build_top_toolbar();
+		_build_home_dock();
 		_build_viewport_toolbar();
 		_build_command_dock();
 		level_name_label->set_text(editor_interface->get_edited_scene_root() != nullptr ? editor_interface->get_edited_scene_root()->get_name() : "No Level Open");
@@ -415,6 +537,12 @@ public:
 				level_dock = nullptr;
 			}
 			top_toolbar = nullptr;
+		}
+		if (home_dock != nullptr) {
+			remove_dock(home_dock);
+			memdelete(home_dock);
+			home_dock = nullptr;
+			home_content = nullptr;
 		}
 		if (viewport_toolbar != nullptr) {
 			EditorHooks::remove_control_from_container(this, CONTAINER_SPATIAL_EDITOR_MENU, viewport_toolbar);
