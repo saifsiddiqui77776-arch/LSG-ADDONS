@@ -246,6 +246,18 @@ class LSGLevelPlugin : public EditorPlugin {
 	void _build_viewport_toolbar() {
 		viewport_toolbar = memnew(HFlowContainer);
 		viewport_toolbar->set_name("LSGViewportToolbar");
+		Button *outliner_button = _make_button("Outliner");
+		outliner_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_toggle_outliner));
+		viewport_toolbar->add_child(outliner_button);
+		Button *details_button = _make_button("Details");
+		details_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_toggle_details));
+		viewport_toolbar->add_child(details_button);
+		Button *content_button = _make_button("Content");
+		content_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_toggle_content));
+		viewport_toolbar->add_child(content_button);
+		Button *immersive_button = _make_button("Immersive");
+		immersive_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_toggle_immersive));
+		viewport_toolbar->add_child(immersive_button);
 		viewport_toolbar->add_child(_make_button("Select", "Coming in Phase 3", true));
 		viewport_toolbar->add_child(_make_button("Move", "Coming in Phase 3", true));
 		viewport_toolbar->add_child(_make_button("Rotate", "Coming in Phase 3", true));
@@ -253,6 +265,31 @@ class LSGLevelPlugin : public EditorPlugin {
 		viewport_toolbar->add_child(_make_button("World / Local", "Coming in Phase 3", true));
 		viewport_toolbar->add_child(_make_button("Snap 10", "Coming in Phase 3", true));
 		EditorHooks::add_control_to_container(this, CONTAINER_SPATIAL_EDITOR_MENU, viewport_toolbar);
+	}
+
+	void _toggle_outliner() {
+		if (outliner_dock != nullptr) {
+			outliner_dock->set_visible(!outliner_dock->is_visible());
+		}
+	}
+
+	void _toggle_details() {
+		if (details_dock != nullptr) {
+			details_dock->set_visible(!details_dock->is_visible());
+		}
+	}
+
+	void _toggle_content() {
+		if (content_dock != nullptr) {
+			content_dock->set_visible(!content_dock->is_visible());
+		}
+	}
+
+	void _toggle_immersive() {
+		EditorInterface *editor_interface = get_editor_interface();
+		if (editor_interface != nullptr) {
+			editor_interface->set_distraction_free_mode(!editor_interface->is_distraction_free_mode_enabled());
+		}
 	}
 
 	void _build_command_dock() {

@@ -4,7 +4,7 @@ Reference crops: `../ui_reference/cropped/457539.png` and `../ui_reference/cropp
 
 ## Screenshot review — 2026-12-17
 
-The human supplied a landscape Android phone editor screenshot in chat (2048×922). It shows the Level workspace, Outliner, Content Browser, Details, central native 3D viewport, and bottom Output Log/Cmd area with LSG labels. The screenshot confirms the editor loaded and these panels are present on a phone. Tablet layout, interactive actions, and portrait sizing remain unverified.
+The human supplied a landscape Android phone editor screenshot in chat (2048×922). It shows the Level workspace, Outliner, Content Browser, Details, central native 3D viewport, and bottom Output Log/Cmd area with LSG labels. The human confirmed phone-only scope on 2026-12-17; tablet and portrait sizing are out of scope. Interactive actions remain unverified.
 
 ## Phase 2 checks
 
@@ -16,4 +16,5 @@ The human supplied a landscape Android phone editor screenshot in chat (2048×92
 - [ ] Open multiple scenes and verify Level tabs switch between the matching scenes.
 - [ ] Outliner selects actors and native Details updates.
 - [ ] Disabled controls expose a `Coming in Phase N` tooltip.
-- [ ] Touch density remains usable in portrait and landscape; compare against the reference crops on phone/tablet.
+- [x] Phone landscape layout: supplied screenshot shows the editor regions and touch-sized controls; tablet and portrait are out of scope.
+- [ ] Interactive checks: Save Level, Play, Cmd, scene/asset tabs, dock toggles, and Immersive mode.

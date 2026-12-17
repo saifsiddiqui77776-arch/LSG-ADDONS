@@ -16,4 +16,4 @@
 - [x] Phase 2: Outliner and Details via native Scene/Inspector docks
 - [x] Phase 2: Content Browser/Output Log native docks, Cmd console, and editor status summary
 - [x] Phase 2: LSG Home screen and responsive touch-sized toolbar layout
-- [ ] Phase 2: phone/tablet screenshot QA against reference images 457539 and 457540
+- [ ] Phase 2: phone screenshot QA against reference images 457539 and 457540; phone-only scope confirmed by human 2026-12-17

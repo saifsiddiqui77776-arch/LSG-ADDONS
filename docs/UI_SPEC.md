@@ -32,4 +32,5 @@ Reference crops are in [`ui_reference/cropped/`](ui_reference/cropped/). Current
 - The Cmd dock supports `help`, `save`, `play`, and `stop`; unknown commands show an error.
 - Home opens an LSG Home dock with the currently open levels. Selecting a level opens it in the native scene editor.
 - Toolbar controls use flow containers and 44 px minimum button height so controls wrap on narrower editor layouts. The native 3D viewport remains untouched; unavailable transform actions stay disabled with their planned phase tooltip.
+- Phone viewport toolbar includes Outliner, Details, and Content visibility toggles plus an Immersive toggle backed by Godot's distraction-free mode API.
 - Quick Add, Blueprint, Cinematics, Platforms, and viewport transform controls are disabled with their planned phase tooltip until their actions exist.

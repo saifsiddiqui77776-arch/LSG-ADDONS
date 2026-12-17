@@ -67,3 +67,6 @@ Phase 2 is still in progress. Remaining gate: install the new Android pack and c
 
 ## Phase 2 screenshot review — 2026-12-17
 Human confirmed the supplied 2048×922 landscape Android editor screenshot is from a phone. It shows Level, Outliner, Content Browser, Details, the native viewport, Output Log, and Cmd. This confirms startup and panel presence on the phone. Tablet layout and interactive actions remain unverified. The phone-and-tablet visual gate stays open pending a tablet screenshot.
+
+## Scope update — 2026-12-17
+Human narrowed the project target to phone only; tablet and portrait layouts are out of scope. The supplied phone landscape screenshot is accepted as Phase 2 visual evidence. Added phone toolbar toggles for Outliner, Details, Content, and Immersive mode. Latest code change still needs CI.
