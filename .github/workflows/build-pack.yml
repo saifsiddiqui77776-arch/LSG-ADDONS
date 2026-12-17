@@ -32,6 +32,13 @@ jobs:
           mkdir -p out/LSGHello
           cp -r addons out/LSGHello/
           printf 'config_version=5\n\n[application]\n\nconfig/name="LSGHello"\n' > out/LSGHello/project.godot
+          mkdir -p out/LSGTemplates
+          for template in Blank FirstPerson ThirdPerson; do
+            mkdir -p "out/LSGTemplates/$template/addons"
+            cp -R "templates/$template/." "out/LSGTemplates/$template/"
+            cp -R addons/lsg "out/LSGTemplates/$template/addons/"
+          done
+          (cd out && zip -qr LSGTemplates.zip LSGTemplates)
       - uses: actions/upload-artifact@v4
         with:
           name: lsg-pack-android-arm64

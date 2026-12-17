@@ -89,3 +89,14 @@ Next task: Build the Blank, First Person, and Third Person templates with touch 
 Commit `681ec3f` Android build-pack and engine guard passed, but UI snapshot failed because `lsg_core_register_types` was defined in the global namespace while called from `godot`. The failing snapshot log identified the unresolved symbol. Corrected the definition to use the `godot` namespace; CI must pass on the fix before further feature work.
 
 The namespace fix in `a2c85eb` passed Android build-pack, engine-untouched-guard, and UI snapshot: [build-pack](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50002252099), [engine guard](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50002252107), [UI snapshot](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50002252183). Actor runtime classes are CI-green; continue Phase 3 with phone templates and touch controls.
+
+## Session Report — 2026-12-17
+Phase / task: Phase 3 — add phone touch controls and project templates.
+Files changed: `extensions/lsg_core/lsg_touch_controls.h`, `extensions/lsg_core/lsg_touch_controls.cpp`, `extensions/build_profile.json`, `extensions/lsg_hello/register.cpp`, `addons/lsg/icons/touch_*.svg`, `templates/Blank/`, `templates/FirstPerson/`, `templates/ThirdPerson/`, `.github/workflows/build-pack.yml`, `docs/HUMAN_GUIDE.md`, `docs/BUILD_AND_DISTRIBUTION.md`, `docs/ARCHITECTURE.md`, `docs/FEATURE_MATRIX.md`, `docs/PROGRESS.md`.
+CI status: NOT RUN for this Phase 3 change.
+Verified working: New touch controls compile to an object using the pinned bindings. `git diff --check` and the build-profile JSON parse are clean.
+Unverified: Android pack with templates, project scene import, phone runtime movement, and template touch controls.
+Known issues and risks: Template scenes depend on the GDExtension loading before scene deserialization. The build-pack CI and UI startup checks will verify packaging and registration.
+Questions for the human (max 3, only blocking): None.
+Human action needed (step by step, phone-friendly Hinglish): CI green hone ke baad `LSGTemplates.zip` mein Third Person project import karke Play aur touch buttons check karo.
+Next task: Run CI, fix any pack or editor startup issue, then add the About/Licenses flow and terminology assets.

@@ -15,6 +15,8 @@ The shell registers first. `EditorHooks` wraps the public editor-base, dock look
 
 `LSGCore` registers runtime classes at the `SCENE` initialization level. `LSGActor` is a `Node3D` facade with component helpers; `LSGActorComponent` is a child `Node`; `LSGCharacter` uses `CharacterBody3D` and InputMap actions `lsg_move_left/right/forward/back` and `lsg_jump`. `LSGGameMode` stores the default pawn scene.
 
+`LSGTouchControls` creates four directional `TouchScreenButton`s and a jump button, positions them from the viewport size, and drives the same InputMap actions as keyboard controls. Phone project templates share this runtime and InputMap.
+
 ## Current editor data flow
 
 - Editor scene changes update the active Level tab label and actor count.

@@ -4,6 +4,7 @@
     "Button",
     "Camera3D",
     "CharacterBody3D",
+    "CircleShape2D",
     "EditorDock",
     "EditorInterface",
     "EditorPlugin",
@@ -18,6 +19,7 @@
     "LineEdit",
     "MenuButton",
     "Node",
+    "Node2D",
     "Marker3D",
     "Node3D",
     "Object",
@@ -30,6 +32,7 @@
     "TabBar",
     "EditorSelection",
     "Texture2D",
+    "TouchScreenButton",
     "Theme",
     "VBoxContainer"
   ]

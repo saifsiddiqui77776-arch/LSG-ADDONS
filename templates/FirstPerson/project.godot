@@ -1,0 +1,20 @@
+config_version=5
+
+[application]
+
+config/name="LSG First Person"
+run/main_scene="res://Main.tscn"
+
+[input]
+
+lsg_move_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65)]}
+lsg_move_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68)]}
+lsg_move_forward={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":87)]}
+lsg_move_back={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":83)]}
+lsg_jump={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":32)]}
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+

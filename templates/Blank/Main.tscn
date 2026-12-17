@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[node name="BlankLevel" type="Node3D"]
+
+[node name="GameMode" type="LSGGameMode" parent="."]
+
+[node name="PlayerStart" type="LSGPlayerStart" parent="."]
+

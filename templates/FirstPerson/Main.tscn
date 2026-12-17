@@ -1,0 +1,53 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(24, 1, 24)
+
+[sub_resource type="BoxMesh" id="GroundMesh"]
+size = Vector3(24, 1, 24)
+
+[sub_resource type="CapsuleShape3D" id="PlayerShape"]
+radius = 0.45
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="PlayerMesh"]
+radius = 0.4
+height = 1.8
+
+[node name="FirstPersonMap" type="Node3D"]
+
+[node name="GameMode" type="LSGGameMode" parent="."]
+
+[node name="PlayerStart" type="LSGPlayerStart" parent="."]
+position = Vector3(0, 0.1, 0)
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("GroundMesh")
+
+[node name="Player" type="LSGCharacter" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("PlayerShape")
+
+[node name="Visual" type="MeshInstance3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("PlayerMesh")
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+position = Vector3(0, 1.6, 0)
+current = true
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, -35, 0)
+
+[node name="TouchLayer" type="CanvasLayer" parent="."]
+
+[node name="TouchControls" type="LSGTouchControls" parent="TouchLayer"]
+

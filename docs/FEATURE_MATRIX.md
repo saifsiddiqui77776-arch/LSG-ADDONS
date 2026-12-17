@@ -14,5 +14,7 @@
 | LSG Home | Open-level dock and scene navigation | L1 | 2 | Implemented; template creation is planned in Phase 3 |
 | Actor / Component | `LSGActor` Node3D facade, child `LSGActorComponent`, component creation and lookup | L1 | 3 | Implemented in local Phase 3 work; CI pending |
 | Game framework | `LSGPawn`, `LSGCharacter`, `LSGPlayerController`, `LSGPlayerStart`, `LSGGameMode` | L0/L1 | 3 | Runtime class skeleton registered; touch template and gameplay QA pending |
+| Touch controls | Viewport-sized directional buttons and jump mapped to LSG InputMap actions | L1 | 3 | Implemented in local Phase 3 work; CI and phone play check pending |
+| Project templates | Blank, First Person, Third Person with the Android arm64 addon included in the pack | L1 | 3 | Template sources and pack step added; CI pending |
 
 Full feature phases and out-of-scope alternatives are in `prompt_addons.md`, Sections 4 and 13.
