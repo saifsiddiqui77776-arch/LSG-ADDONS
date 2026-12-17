@@ -138,6 +138,8 @@ Ref<PackedScene> LSGGameMode::get_default_pawn_scene() const {
 	return default_pawn_scene;
 }
 
+namespace godot {
+
 void lsg_core_register_types() {
 	GDREGISTER_CLASS(LSGActor);
 	GDREGISTER_CLASS(LSGActorComponent);
@@ -147,3 +149,5 @@ void lsg_core_register_types() {
 	GDREGISTER_CLASS(LSGPlayerStart);
 	GDREGISTER_CLASS(LSGGameMode);
 }
+
+} // namespace godot

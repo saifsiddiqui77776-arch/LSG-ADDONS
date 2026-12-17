@@ -84,3 +84,6 @@ Known issues and risks: `LSGCharacter` expects the documented InputMap actions; 
 Questions for the human (max 3, only blocking): None.
 Human action needed (step by step, phone-friendly Hinglish): CI green hote hi phone par naye template ka play/touch test karna hoga.
 Next task: Build the Blank, First Person, and Third Person templates with touch controls, then run CI.
+
+## Phase 3 CI update — 2026-12-17
+Commit `681ec3f` Android build-pack and engine guard passed, but UI snapshot failed because `lsg_core_register_types` was defined in the global namespace while called from `godot`. The failing snapshot log identified the unresolved symbol. Corrected the definition to use the `godot` namespace; CI must pass on the fix before further feature work.
