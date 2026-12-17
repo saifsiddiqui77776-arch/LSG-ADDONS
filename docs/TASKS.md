@@ -16,4 +16,10 @@
 - [x] Phase 2: Outliner and Details via native Scene/Inspector docks
 - [x] Phase 2: Content Browser/Output Log native docks, Cmd console, and editor status summary
 - [x] Phase 2: LSG Home screen and responsive touch-sized toolbar layout
-- [ ] Phase 2: phone screenshot QA against reference images 457539 and 457540; phone-only scope confirmed by human 2026-12-17
+- [x] Phase 2: phone landscape screenshot QA against reference images 457539 and 457540; phone-only scope confirmed by human 2026-12-17
+- [ ] Phase 2 follow-up: verify Save, Play, Cmd, scene/asset tabs, dock toggles, and Immersive interaction on phone
+- [ ] Phase 3: Actor/Component facade and game framework classes
+- [ ] Phase 3: touch input actions and phone controls
+- [ ] Phase 3: Blank, First Person, and Third Person project templates
+- [ ] Phase 3: LSG About/Licenses and centralized terminology
+- [ ] Phase 3: Third Person template phone play and touch verification
