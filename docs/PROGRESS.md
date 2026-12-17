@@ -66,4 +66,4 @@ Commit `779eeb2` passed Android build-pack, engine-untouched-guard, and Linux UI
 Phase 2 is still in progress. Remaining gate: install the new Android pack and compare the Level layout to references `457539` and `457540` on phone and tablet. Phase 3 stays blocked until this visual gate is confirmed.
 
 ## Phase 2 screenshot review — 2026-12-17
-Human supplied one 2048×922 landscape Android editor screenshot in chat. It shows Level, Outliner, Content Browser, Details, the native viewport, Output Log, and Cmd. This confirms startup and panel presence for that captured layout. The device type is not identified yet, only one layout is represented, and interactive actions remain unverified. The phone-and-tablet visual gate stays open.
+Human confirmed the supplied 2048×922 landscape Android editor screenshot is from a phone. It shows Level, Outliner, Content Browser, Details, the native viewport, Output Log, and Cmd. This confirms startup and panel presence on the phone. Tablet layout and interactive actions remain unverified. The phone-and-tablet visual gate stays open pending a tablet screenshot.

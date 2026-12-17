@@ -4,7 +4,7 @@ Reference crops: `../ui_reference/cropped/457539.png` and `../ui_reference/cropp
 
 ## Screenshot review — 2026-12-17
 
-The human supplied a landscape Android editor screenshot in chat. It shows the Level workspace, Outliner, Content Browser, Details, central native 3D viewport, and bottom Output Log/Cmd area with LSG labels. The screenshot confirms the editor loaded and these panels are present. Device form factor has not yet been identified; one screenshot does not close the phone-and-tablet layout gate. Interactive actions and portrait sizing remain unverified.
+The human supplied a landscape Android phone editor screenshot in chat (2048×922). It shows the Level workspace, Outliner, Content Browser, Details, central native 3D viewport, and bottom Output Log/Cmd area with LSG labels. The screenshot confirms the editor loaded and these panels are present on a phone. Tablet layout, interactive actions, and portrait sizing remain unverified.
 
 ## Phase 2 checks
 
