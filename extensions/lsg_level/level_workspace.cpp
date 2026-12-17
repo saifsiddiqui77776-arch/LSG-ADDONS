@@ -593,10 +593,10 @@ public:
 			return;
 		}
 
-		_remember_and_rename("Scene", "Outliner", &outliner_dock);
-		_remember_and_rename("Inspector", "Details", &details_dock);
-		_remember_and_rename("FileSystem", "Content Browser", &content_dock);
-		_remember_and_rename("Output", "Output Log", &output_dock);
+		_remember_and_rename("Scene", _term("outliner_button", "Outliner"), &outliner_dock);
+		_remember_and_rename("Inspector", _term("details_button", "Details"), &details_dock);
+		_remember_and_rename("FileSystem", _term("browse_content", "Content Browser"), &content_dock);
+		_remember_and_rename("Output", _term("output_log", "Output Log"), &output_dock);
 
 		_build_top_toolbar();
 		_build_home_dock();
