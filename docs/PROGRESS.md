@@ -60,3 +60,7 @@ Known issues and risks: `+ Asset` opens the first selected FileSystem resource i
 Questions for the human (max 3, only blocking): Please provide the new pack's phone and tablet screenshots against references `457539` and `457540` when available.
 Human action needed (step by step, phone-friendly Hinglish): CI green hone par latest Android pack install karo; ek phone aur ek tablet screenshot bhejo, ideally dono reference layouts ke saath.
 Next task: Finish remaining Phase 2 viewport actions and layout adjustments, clear CI, and close the device visual gate before starting Phase 3.
+
+## Phase 2 CI gate update — 2026-12-17
+Commit `779eeb2` passed Android build-pack, engine-untouched-guard, and Linux UI snapshot: [build-pack](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/49997298525), [engine guard](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/49997298504), [UI snapshot](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/49997298527).
+Phase 2 is still in progress. Remaining gate: install the new Android pack and compare the Level layout to references `457539` and `457540` on phone and tablet. Phase 3 stays blocked until this visual gate is confirmed.
