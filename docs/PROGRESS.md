@@ -87,3 +87,5 @@ Next task: Build the Blank, First Person, and Third Person templates with touch 
 
 ## Phase 3 CI update — 2026-12-17
 Commit `681ec3f` Android build-pack and engine guard passed, but UI snapshot failed because `lsg_core_register_types` was defined in the global namespace while called from `godot`. The failing snapshot log identified the unresolved symbol. Corrected the definition to use the `godot` namespace; CI must pass on the fix before further feature work.
+
+The namespace fix in `a2c85eb` passed Android build-pack, engine-untouched-guard, and UI snapshot: [build-pack](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50002252099), [engine guard](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50002252107), [UI snapshot](https://github.com/saifsiddiqui77776-arch/LSG-ADDONS/actions/runs/50002252183). Actor runtime classes are CI-green; continue Phase 3 with phone templates and touch controls.
