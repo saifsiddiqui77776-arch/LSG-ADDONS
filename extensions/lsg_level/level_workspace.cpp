@@ -135,7 +135,7 @@ class LSGLevelPlugin : public EditorPlugin {
 		details->set_text("Phone-first editor addon suite for Godot 4.8.\nIndependent project; not affiliated with Godot.\nNot affiliated with Epic Games.\n\nGodot and godot-cpp: MIT License.\nRoboto fonts: Apache License 2.0.\nLSG icons: original project assets.\nSee licenses/ for full notices.");
 		content->add_child(details);
 		dialog->add_child(content);
-		dialog->connect("close_requested", callable_mp(dialog, &Node::queue_free));
+		dialog->connect("close_requested", callable_mp(static_cast<Node *>(dialog), &Node::queue_free));
 		get_editor_interface()->popup_dialog_centered(dialog, Vector2i(420, 300));
 	}
 
