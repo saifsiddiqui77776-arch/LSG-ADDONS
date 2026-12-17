@@ -5,10 +5,12 @@
 #include <godot_cpp/classes/editor_plugin_registration.hpp>
 #include <godot_cpp/classes/editor_selection.hpp>
 #include <godot_cpp/classes/editor_settings.hpp>
+#include <godot_cpp/classes/file_access.hpp>
 #include <godot_cpp/classes/file_system_dock.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
 #include <godot_cpp/classes/h_flow_container.hpp>
 #include <godot_cpp/classes/label.hpp>
+#include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/line_edit.hpp>
 #include <godot_cpp/classes/menu_button.hpp>
 #include <godot_cpp/classes/popup_menu.hpp>
@@ -47,6 +49,7 @@ class LSGLevelPlugin : public EditorPlugin {
 	Label *level_name_label = nullptr;
 	TabBar *level_tabs = nullptr;
 	PackedStringArray open_asset_paths;
+	Dictionary terminology;
 	bool refreshing_level_tabs = false;
 	Label *status_label = nullptr;
 	EditorDock *outliner_dock = nullptr;
@@ -58,6 +61,31 @@ class LSGLevelPlugin : public EditorPlugin {
 	HFlowContainer *viewport_toolbar = nullptr;
 	Vector<EditorDock *> renamed_docks;
 	Vector<String> original_titles;
+	String locale_code = "en";
+
+	String _term(const String &p_key, const String &p_fallback) const {
+		if (!terminology.has(p_key)) {
+			return p_fallback;
+		}
+		Dictionary localized = terminology[p_key];
+		Variant translated = localized.get(locale_code, localized.get("en", p_fallback));
+		return translated;
+	}
+
+	void _load_terminology() {
+		const String json_text = FileAccess::get_file_as_string("res://addons/lsg/branding/terms.json");
+		Variant parsed = JSON::parse_string(json_text);
+		if (parsed.get_type() == Variant::DICTIONARY) {
+			Dictionary document = parsed;
+			terminology = document.get("terms", Dictionary());
+		}
+		String system_locale = OS::get_singleton()->get_locale_language().to_lower();
+		if (system_locale.begins_with("hi")) {
+			locale_code = "hi";
+		} else if (system_locale.begins_with("zh")) {
+			locale_code = "zh";
+		}
+	}
 
 	Button *_make_button(const String &p_text, const String &p_tooltip = String(), bool p_disabled = false) {
 		Button *button = memnew(Button);
@@ -92,14 +120,14 @@ class LSGLevelPlugin : public EditorPlugin {
 	}
 
 	void _build_menus(HFlowContainer *p_row) {
-		MenuButton *file_menu = _make_menu("File");
+		MenuButton *file_menu = _make_menu(_term("file", "File"));
 		PopupMenu *file_popup = file_menu->get_popup();
 		file_popup->add_item("Save Level", MENU_SAVE_LEVEL);
 		file_popup->add_item("Home", MENU_SHOW_HOME);
 		file_popup->connect("id_pressed", callable_mp(this, &LSGLevelPlugin::_on_file_action));
 		p_row->add_child(file_menu);
 
-		MenuButton *window_menu = _make_menu("Window");
+		MenuButton *window_menu = _make_menu(_term("window", "Window"));
 		PopupMenu *window_popup = window_menu->get_popup();
 		if (outliner_dock != nullptr) window_popup->add_item("Outliner", MENU_SHOW_OUTLINER);
 		if (details_dock != nullptr) window_popup->add_item("Details", MENU_SHOW_DETAILS);
@@ -114,8 +142,8 @@ class LSGLevelPlugin : public EditorPlugin {
 		for (int i = 0; i < 5; i++) {
 			p_row->add_child(_make_menu(disabled_menus[i], false, tooltips[i]));
 		}
-		MenuButton *help_menu = _make_menu("Help");
-		help_menu->get_popup()->add_item("About / Licenses", MENU_SHOW_ABOUT);
+		MenuButton *help_menu = _make_menu(_term("help", "Help"));
+		help_menu->get_popup()->add_item(_term("about_licenses", "About / Licenses"), MENU_SHOW_ABOUT);
 		help_menu->get_popup()->connect("id_pressed", callable_mp(this, &LSGLevelPlugin::_on_file_action));
 		p_row->add_child(help_menu);
 	}
@@ -128,7 +156,7 @@ class LSGLevelPlugin : public EditorPlugin {
 		content->set_anchors_and_offsets_preset(Control::PRESET_FULL_RECT);
 		content->set_custom_minimum_size(Vector2(360, 240));
 		Label *title = memnew(Label);
-		title->set_text("LSG ENGINE");
+		title->set_text(_term("project_name", "LSG ENGINE"));
 		title->add_theme_font_size_override("font_size", 22);
 		content->add_child(title);
 		Label *details = memnew(Label);
@@ -146,11 +174,11 @@ class LSGLevelPlugin : public EditorPlugin {
 		HFlowContainer *menu_row = memnew(HFlowContainer);
 		_build_menus(menu_row);
 		level_name_label = memnew(Label);
-		level_name_label->set_text("No Level Open");
+		level_name_label->set_text(_term("level_name", "No Level Open"));
 		level_name_label->set_custom_minimum_size(Vector2(120, 36));
 		menu_row->add_child(level_name_label);
 		Label *project_title = memnew(Label);
-		project_title->set_text("LSG ENGINE");
+		project_title->set_text(_term("project_name", "LSG ENGINE"));
 		project_title->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 		project_title->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_RIGHT);
 		menu_row->add_child(project_title);
@@ -167,14 +195,14 @@ class LSGLevelPlugin : public EditorPlugin {
 		top_toolbar->add_child(open_asset_button);
 
 		HFlowContainer *action_row = memnew(HFlowContainer);
-		Button *save_button = _make_button("Save");
+		Button *save_button = _make_button(_term("save", "Save"));
 		save_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_save_scene));
 		action_row->add_child(save_button);
-		Button *home_button = _make_button("Home");
+		Button *home_button = _make_button(_term("home", "Home"));
 		home_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_show_home));
 		action_row->add_child(home_button);
 
-		Button *content_button = _make_button("Browse Content");
+		Button *content_button = _make_button(_term("browse_content", "Browse Content"));
 		content_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_show_content_browser));
 		action_row->add_child(content_button);
 
@@ -183,7 +211,7 @@ class LSGLevelPlugin : public EditorPlugin {
 		action_row->add_child(_make_button("Blueprints", "Coming in Phase 4", true));
 		action_row->add_child(_make_button("Cinematics", "Coming in Phase 12", true));
 
-		Button *play_button = _make_button("Play");
+		Button *play_button = _make_button(_term("play", "Play"));
 		play_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_play_scene));
 		action_row->add_child(play_button);
 		action_row->add_child(_make_button("Platforms", "Coming in Phase 13", true));
@@ -219,7 +247,7 @@ class LSGLevelPlugin : public EditorPlugin {
 		subtitle->set_text("Open a level to continue editing.");
 		home_content->add_child(subtitle);
 		Label *recent_title = memnew(Label);
-		recent_title->set_text("Open Levels");
+		recent_title->set_text(_term("open_levels", "Open Levels"));
 		home_content->add_child(recent_title);
 		home_dock->add_child(home_content);
 		add_dock(home_dock);
@@ -271,16 +299,16 @@ class LSGLevelPlugin : public EditorPlugin {
 	void _build_viewport_toolbar() {
 		viewport_toolbar = memnew(HFlowContainer);
 		viewport_toolbar->set_name("LSGViewportToolbar");
-		Button *outliner_button = _make_button("Outliner");
+		Button *outliner_button = _make_button(_term("outliner_button", "Outliner"));
 		outliner_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_toggle_outliner));
 		viewport_toolbar->add_child(outliner_button);
-		Button *details_button = _make_button("Details");
+		Button *details_button = _make_button(_term("details_button", "Details"));
 		details_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_toggle_details));
 		viewport_toolbar->add_child(details_button);
-		Button *content_button = _make_button("Content");
+		Button *content_button = _make_button(_term("content_button", "Content"));
 		content_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_toggle_content));
 		viewport_toolbar->add_child(content_button);
-		Button *immersive_button = _make_button("Immersive");
+		Button *immersive_button = _make_button(_term("immersive", "Immersive"));
 		immersive_button->connect("pressed", callable_mp(this, &LSGLevelPlugin::_toggle_immersive));
 		viewport_toolbar->add_child(immersive_button);
 		viewport_toolbar->add_child(_make_button("Select", "Coming in Phase 3", true));
@@ -320,7 +348,7 @@ class LSGLevelPlugin : public EditorPlugin {
 	void _build_command_dock() {
 		cmd_dock = memnew(EditorDock);
 		cmd_dock->set_name("LSGCmdDock");
-		cmd_dock->set_title("Cmd");
+		cmd_dock->set_title(_term("cmd", "Cmd"));
 		cmd_dock->set_default_slot(EditorDock::DOCK_SLOT_BOTTOM);
 
 		cmd_content = memnew(VBoxContainer);
@@ -553,6 +581,7 @@ protected:
 
 public:
 	void _enter_tree() override {
+		_load_terminology();
 		EditorInterface *editor_interface = get_editor_interface();
 		if (editor_interface == nullptr) {
 			degraded_panel = EditorHooks::show_degraded_banner(this, "editor interface unavailable");
